@@ -11,6 +11,14 @@ import shootRoutes from './routes/shootRoutes.js';
 import talentRoutes from './routes/talentRoutes.js';
 import calculatorRoutes from './routes/calculatorRoutes.js';
 import caseStudyRoutes from './routes/caseStudyRoutes.js';
+import serviceRoutes from './routes/serviceRoutes.js';
+import orderRoutes from './routes/orderRoutes.js';
+import creatorRoutes from './routes/creatorRoutes.js';
+import aiRoutes from './routes/aiRoutes.js';
+import adminRoutes from './routes/adminRoutes.js';
+import { memoryStore } from './store/memoryStore.js';
+import { securityHeaders, createRateLimiter } from './middleware/production.js';
+import { cacheMiddleware, invalidateCachePrefix } from './utils/cache.js';
 
 dotenv.config();
 
@@ -24,13 +32,14 @@ const PORT = process.env.PORT || 5000;
 connectDB();
 
 // Middlewares
+app.use(securityHeaders);
 app.use(cors({
   origin: ['http://localhost:5173', 'http://127.0.0.1:5173', 'http://localhost:3000'],
   credentials: true
 }));
-app.use(express.json());
-app.use(express.urlencoded({ extended: true }));
-if (process.env.NODE_ENV !== 'production') {
+app.use(express.json({ limit: '1mb' }));
+app.use(express.urlencoded({ extended: true, limit: '1mb' }));
+if (process.env.NODE_ENV !== 'production' && process.env.DISABLE_MORGAN !== 'true') {
   app.use(morgan('dev'));
 }
 
@@ -46,12 +55,50 @@ app.get('/api/health', (req, res) => {
   });
 });
 
-// Mount API Routes
+// Rate limiters for sensitive endpoints
+const otpLimiter = createRateLimiter({ windowMs: 60000, max: 15, message: 'Too many OTP requests. Please wait a minute.' });
+const aiLimiter = createRateLimiter({ windowMs: 60000, max: 90, message: 'Too many AI requests. Please slow down.' });
+
+// Mount API Routes (with 30s TTL cache on read-heavy public catalog endpoints)
+app.use('/api/services', (req, res, next) => {
+  if (req.method !== 'GET') invalidateCachePrefix('/api/services');
+  next();
+}, cacheMiddleware(30000), serviceRoutes);
+app.use('/api/orders', orderRoutes);
+app.use('/api/creators/send-otp', otpLimiter);
+app.use('/api/creators', creatorRoutes);
+app.use('/api/ai', aiLimiter, aiRoutes);
 app.use('/api/bookings', bookingRoutes);
 app.use('/api/shoots', shootRoutes);
-app.use('/api/talents', talentRoutes);
+app.use('/api/talents', cacheMiddleware(30000), talentRoutes);
 app.use('/api/calculator', calculatorRoutes);
-app.use('/api/case-studies', caseStudyRoutes);
+app.use('/api/case-studies', cacheMiddleware(30000), caseStudyRoutes);
+app.use('/api/admin', adminRoutes);
+
+// Coupon verification
+app.post('/api/coupons/validate', (req, res) => {
+  const { code, amount } = req.body;
+  if (!code) return res.status(400).json({ success: false, message: 'Coupon code required' });
+
+  const found = memoryStore.coupons.find(c => c.code.toUpperCase() === code.trim().toUpperCase());
+  if (!found) {
+    return res.status(404).json({ success: false, message: 'Invalid or expired coupon code' });
+  }
+
+  let discount = 0;
+  if (found.type === 'flat') {
+    discount = found.discount;
+  } else if (found.type === 'percentage') {
+    discount = Math.round(((amount || 0) * found.discount) / 100);
+  }
+
+  return res.json({
+    success: true,
+    code: found.code,
+    discount,
+    message: `Coupon ${found.code} applied! Saved ₹${discount}`
+  });
+});
 
 // Serve Frontend Build in Production
 const distPath = path.join(__dirname, '../frontend/dist');
@@ -79,12 +126,15 @@ app.use((err, req, res, next) => {
   });
 });
 
-app.listen(PORT, () => {
+const server = app.listen(PORT, () => {
   console.log(`\n======================================================`);
   console.log(`⚡ PULAA∞ MERN Backend Server running on port ${PORT}`);
   console.log(`📡 Health Check: http://localhost:${PORT}/api/health`);
   console.log(`🚀 API Endpoints: /api/bookings, /api/shoots, /api/talents, /api/calculator`);
   console.log(`======================================================\n`);
 });
+
+server.keepAliveTimeout = 65000;
+server.headersTimeout = 66000;
 
 export default app;

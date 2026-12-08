@@ -1,181 +1,378 @@
 import { randomUUID } from 'crypto';
 
-// In-memory initial data for fallback when MongoDB is running in offline mode
-export const initialTalents = [
+// 6 Core Creator Services according to Pulaaoo Developer Brief
+export const initialServices = [
   {
-    _id: 'talent-1',
-    name: 'Aarav Kapoor',
-    initials: 'AK',
-    role: 'Senior Tech & SaaS Growth Lead',
-    categories: ['tech', 'finance'],
-    badge: 'AVAILABLE • 1 SLOT',
-    bio: 'Specialized in developer tools, AI workflows, and tech creators. Scaled 3 creators from sub-50k to over 600k combined followers in 8 months.',
-    stats: {
-      metric1Value: '4.2x',
-      metric1Label: 'Avg Follower Growth',
-      metric2Value: '₹18L+',
-      metric2Label: 'Brand Deals Closed'
-    },
+    _id: 'srv-1',
+    serviceId: 'reel-editing',
+    title: 'Reel Editing',
+    tagline: 'Raw footage to high-retention viral cut',
+    description: 'Edit creator-uploaded footage into a ready-to-publish short video with dynamic kinetic captions, sound design, hook retention pacing, and color grading.',
+    category: 'video',
+    price: 500,
+    pricingType: 'per_unit',
+    pricingNote: '₹500 per reel (Launch Offer)',
+    turnaround: '24-48 Hours',
+    revisions: '2 Free Revisions included',
     deliverables: [
-      '30-Day Predictive Content Roadmaps',
-      'Daily Hook Research in Reddit & X',
-      'Brand Deal Inbound Negotiation'
+      '1 High-retention vertical cut (9:16 format up to 60s)',
+      'Subtitles & kinetic animated text overlays',
+      'Punchy sound effects & trending audio beat-syncing',
+      'Color grade & crisp lighting correction',
+      'Final master delivered in 1080p/4K MP4'
     ],
-    availableSlots: 1,
-    featured: true
+    inputsRequired: [
+      'Raw video footage (Drive, Dropbox, or WeTransfer link)',
+      'Video topic, main talking point, or script',
+      'Preferred tone/vibe & any audio references'
+    ],
+    faqs: [
+      {
+        q: 'What is the raw footage limit for ₹500?',
+        a: 'Up to 5 minutes of raw footage per reel to craft a sharp 30-60s edit.'
+      },
+      {
+        q: 'What if I need changes after delivery?',
+        a: '2 rounds of minor revisions (text adjustments, music swaps, pacing) are 100% free.'
+      }
+    ],
+    badge: 'LAUNCH SPECIAL • ₹500 / REEL',
+    isPopular: true,
+    isActive: true
   },
   {
-    _id: 'talent-2',
-    name: 'Sneha Mehta',
-    initials: 'SM',
-    role: 'Fashion, Beauty & D2C Viral Lead',
-    categories: ['lifestyle'],
-    badge: 'VIRALITY ARCHITECT',
-    bio: 'Gen-Z culture decoder. Master of audio trend timing and aesthetic Instagram grids. Manages multi-channel distribution across Reels, Pins, and YouTube Shorts.',
-    stats: {
-      metric1Value: '18.5M+',
-      metric1Label: 'Viral Views Managed',
-      metric2Value: '92%',
-      metric2Label: 'Sponsorship Renewal'
-    },
+    _id: 'srv-2',
+    serviceId: 'social-media-manager',
+    title: 'Social Media Manager (SMM)',
+    tagline: '360° Account Analysis & Growth Strategy',
+    description: 'Account analysis, content strategy and practical growth roadmap for your creator profile.',
+    category: 'strategy',
+    price: 999,
+    pricingType: 'one_time_lifetime',
+    pricingNote: '₹999 One-Time Lifetime Access (Not a subscription!)',
+    turnaround: '3 Business Days',
+    revisions: '1 Strategic Clarification Round',
     deliverables: [
-      'Audio Virality Timing (Catch Early)',
-      'Influencer Collab Coordination',
-      'Media Kit & Rate Card Engineering'
+      'Comprehensive 360° Account & Content Audit',
+      'Custom 30-Day Content Pillar & Posting Schedule Roadmap',
+      'High-Converting Bio & Profile Aesthetics Blueprint',
+      'Handcrafted Library of 50+ Evergreen Viral Hooks & CTAs',
+      'Monetization & Inbound Brand Deal Readiness Checklist'
     ],
-    availableSlots: 1,
-    featured: true
+    inputsRequired: [
+      'Instagram and/or YouTube profile handles',
+      'Creator niche, primary audience demographics',
+      'Top 2-3 creator accounts you admire for inspiration'
+    ],
+    faqs: [
+      {
+        q: 'Is ₹999 a monthly subscription?',
+        a: 'NO. This is strictly a one-time purchase for lifetime access to your custom audit, strategy document, and growth roadmap.'
+      },
+      {
+        q: 'Does it include ongoing daily account posting?',
+        a: 'The ₹999 plan delivers your complete strategic roadmap and analysis. Ongoing daily posting management is available as an optional retainer add-on.'
+      }
+    ],
+    badge: 'LIFETIME VALUE • ₹999 ONE-TIME',
+    isPopular: true,
+    isActive: true
   },
   {
-    _id: 'talent-3',
-    name: 'Devansh Rao',
-    initials: 'DR',
-    role: 'Finance & Long-Form Podcast Director',
-    categories: ['finance', 'tech'],
-    badge: 'PODCAST STRATEGIST',
-    bio: 'Former content producer for top business podcasts. Extracts 12 micro-hooks out of 1 single podcast interview and repurposes across Spotify, YouTube, and LinkedIn.',
-    stats: {
-      metric1Value: '340k',
-      metric1Label: 'Subscriber Milestone',
-      metric2Value: '6.8%',
-      metric2Label: 'CTR on Thumbnails'
-    },
+    _id: 'srv-3',
+    serviceId: 'seo',
+    title: 'SEO & Discoverability Pack',
+    tagline: 'Rank higher on YouTube & Instagram Explore',
+    description: 'Keyword, title, description, hashtag and discoverability support for creator content.',
+    category: 'growth',
+    price: 799,
+    pricingType: 'per_unit',
+    pricingNote: '₹799 per content cluster',
+    turnaround: '24 Hours',
+    revisions: '1 Free Revision',
     deliverables: [
-      'Podcast Repurposing Machine',
-      'Guest Outreach & Booking System',
-      'YouTube SEO & Metadata Hacks'
+      'High-search volume & low-competition keyword pack',
+      '5 High-CTR click-magnet title variations per topic',
+      'Algorithm-friendly description template with timestamps',
+      'Curated hashtag sets & discoverability search tags',
+      'Thumbnail visual framing recommendations'
     ],
-    availableSlots: 2,
-    featured: true
+    inputsRequired: [
+      'Video topic or target search query',
+      'Target platform (YouTube, Shorts, Instagram)'
+    ],
+    faqs: [
+      {
+        q: 'How fast can I see results from SEO?',
+        a: 'Search discovery builds long-term evergreen impressions over 1-4 weeks as search algorithms index your content.'
+      }
+    ],
+    badge: 'DISCOVERABILITY BOOSTER',
+    isPopular: false,
+    isActive: true
   },
   {
-    _id: 'talent-4',
-    name: 'Riya Sen',
-    initials: 'RS',
-    role: 'E-commerce & Fitness Conversion Specialist',
-    categories: ['lifestyle'],
-    badge: 'CONVERSION EXPERT',
-    bio: 'Drives direct purchase conversions through story-driven high-retention reels. Specializes in fitness apparel, nutrition, and wellness tech.',
-    stats: {
-      metric1Value: '5.1x',
-      metric1Label: 'ROAS on Collabs',
-      metric2Value: '₹28L+',
-      metric2Label: 'Affiliate Revenue'
-    },
+    _id: 'srv-4',
+    serviceId: 'marketing',
+    title: 'Marketing & Brand Promotion',
+    tagline: 'Campaign planning and brand collaboration support',
+    description: 'Campaign planning and promotion support for creator content, sponsor pitch engineering, and outreach strategy.',
+    category: 'marketing',
+    price: 1499,
+    pricingType: 'starting_at',
+    pricingNote: 'Starting at ₹1,499 per campaign',
+    turnaround: '3-4 Business Days',
+    revisions: '2 Revisions',
     deliverables: [
-      'High-Intent Hook Scripts',
-      'Story Sequence Launch Funnels',
-      'Community DM Triage'
+      'Campaign Planning & Launch Promotion Blueprint',
+      'Sponsor Pitch Deck & Media Kit Formulation',
+      'Target Brand Outreach List (15+ Brands in your niche)',
+      'Proven Brand Email Outreach & Rate Negotiation Scripts'
     ],
-    availableSlots: 1,
-    featured: true
+    inputsRequired: [
+      'Creator profile link & past collaboration history',
+      'Target brand categories or campaign objective'
+    ],
+    faqs: [
+      {
+        q: 'Do you guarantee brand deals?',
+        a: 'We provide professional outreach kits, pitch decks, and vetted brand targets; deal closure depends on mutual brand fit.'
+      }
+    ],
+    badge: 'SPONSOR LAUNCHPAD',
+    isPopular: false,
+    isActive: true
   },
   {
-    _id: 'talent-5',
-    name: 'Kabir Malhotra',
-    initials: 'KM',
-    role: 'AI Tools & Productivity Viral Creator Lead',
-    categories: ['tech'],
-    badge: 'AI CURATOR',
-    bio: 'Turns complex software and AI workflows into 30-second dopamine hits. Tested over 400 prompt templates and workflow tutorials.',
-    stats: {
-      metric1Value: '26M+',
-      metric1Label: 'Total Views Generated',
-      metric2Value: '84.2%',
-      metric2Label: 'Audience Retention'
-    },
+    _id: 'srv-5',
+    serviceId: 'content-scripting',
+    title: 'Content Scripting & Hooks',
+    tagline: '5 viral scripts engineered for audience retention',
+    description: 'Hooks, scripts, shot ideas and calls-to-action for high-converting videos.',
+    category: 'writing',
+    price: 699,
+    pricingType: 'per_unit',
+    pricingNote: '₹699 for 5 viral scripts',
+    turnaround: '48 Hours',
+    revisions: '2 Free Revisions',
     deliverables: [
-      'Screen Recording Flow Polish',
-      'Fast-Paced Motion Captions',
-      'Weekly Tool Sponsorship Packages'
+      '5 Complete Word-for-Word Video Scripts (30s - 60s)',
+      '3 Alternative high-curiosity hooks for each script',
+      'B-roll suggestions & on-screen visual cues',
+      'High-converting ending CTAs (comments, shares, saves)'
     ],
-    availableSlots: 1,
-    featured: true
+    inputsRequired: [
+      'Preferred content topic or question to answer',
+      'Target creator tone (Educational, Storytelling, Humorous)'
+    ],
+    faqs: [
+      {
+        q: 'Can I use these for YouTube Shorts and Instagram Reels?',
+        a: 'Yes, all scripts are engineered specifically for short-form retention across all platforms.'
+      }
+    ],
+    badge: 'VIRAL RETENTION',
+    isPopular: false,
+    isActive: true
   },
   {
-    _id: 'talent-6',
-    name: 'Ananya Sharma',
-    initials: 'AS',
-    role: 'Personal Brand & Thought Leadership Strategist',
-    categories: ['finance', 'tech'],
-    badge: 'CXO & FOUNDER LEAD',
-    bio: 'Helps venture capitalists, seed founders, and angel investors build authentic multi-million reach on LinkedIn and YouTube shorts.',
-    stats: {
-      metric1Value: '120k+',
-      metric1Label: 'Newsletter Signups',
-      metric2Value: 'Top 1%',
-      metric2Label: 'Creator Guild Rank'
-    },
+    _id: 'srv-6',
+    serviceId: 'videographer',
+    title: 'Videographer & Studio Shoot',
+    tagline: 'Cinema-grade camera crew on-demand',
+    description: 'On-location or studio shoot booking with Sony FX3 cinema cameras, gaffer lighting, and wireless audio across 6+ Indian cities.',
+    category: 'production',
+    price: 3499,
+    pricingType: 'starting_at',
+    pricingNote: 'Starting at ₹3,499 (Half-Day Session)',
+    turnaround: 'Book 48h in advance',
+    revisions: 'Reschedule available up to 24h prior',
     deliverables: [
-      'Founder Voice Ghostwriting',
-      'Podcast Clip Extraction',
-      'Press & Collab Syndication'
+      'Half-Day (4 Hours) On-Location or Studio Shoot Session',
+      'Professional Cinema DP (Director of Photography)',
+      'Sony FX3 / A7S III 4K 120fps Rig + Gaffer Lighting + Wireless Lav Audio',
+      'Raw footage organized and delivered via Drive within 24h'
     ],
-    availableSlots: 1,
-    featured: true
+    inputsRequired: [
+      'Shoot City (Mumbai, Delhi NCR, Bengaluru, Hyderabad, Pune, Chennai)',
+      'Location address or Studio requirement',
+      'Shoot concept and desired date'
+    ],
+    faqs: [
+      {
+        q: 'Which cities are supported right now?',
+        a: 'Mumbai, Delhi NCR, Bengaluru, Hyderabad, Pune, and Chennai.'
+      }
+    ],
+    badge: 'CINEMA 4K CREW',
+    isPopular: false,
+    isActive: true
   }
 ];
 
-export const initialCaseStudies = [
+export const initialCreators = [
   {
-    _id: 'case-1',
-    category: 'TECH & AI CREATOR',
-    platform: 'YOUTUBE + REELS',
-    title: 'From 45K to 380K in 90 Days',
-    description: 'Switched from sluggish DIY editing to PULAA∞ 48-hour viral cuts. Introduced kinetic code breakdowns, custom motion hooks, and sound design.',
-    metrics: [
-      { label: 'Average View Duration:', value: '28s ➔ 54s (+92%)', highlight: true },
-      { label: 'Total Views (90 Days):', value: '14.6 Million', highlight: false },
-      { label: 'Sponsorships Closed:', value: '4 Major SaaS Brands', highlight: true }
-    ]
+    _id: 'creator-demo-1',
+    name: 'Aarav Sharma',
+    email: 'aarav@creator.in',
+    phone: '+91 98765 43210',
+    city: 'Bengaluru',
+    category: 'YouTuber',
+    handle: '@aaravcodes (YT: 84k)',
+    channelUrl: 'https://youtube.com/@aaravcodes',
+    goals: 'Scale short-form presence and outsource reel editing',
+    bio: 'Tech developer creating coding tutorials, AI productivity tips, and software career roadmaps.',
+    avatarUrl: ''
   },
   {
-    _id: 'case-2',
-    category: 'FITNESS & ATHLETE',
-    platform: 'STUDIO SHOOTS + SMM',
-    title: 'Cinema Shoots That Landed Puma',
-    description: 'PULAA dispatched Sony FX3 120fps cinema crews to Mumbai gym sets twice a month. Our SMM packaged the media kit and secured an annual sportswear contract.',
-    metrics: [
-      { label: 'Followers Gained:', value: '+210,000 Organic', highlight: true },
-      { label: 'Save & Share Rate:', value: '8.4x Industry Average', highlight: false },
-      { label: 'Sponsor Deal Value:', value: '₹24,00,000 Deal', highlight: true }
-    ]
+    _id: 'creator-demo-2',
+    name: 'Pooja Verma',
+    email: 'pooja@lifestyle.in',
+    phone: '+91 98222 33445',
+    city: 'Mumbai',
+    category: 'Fashion & Lifestyle',
+    handle: '@pooja_aesthetic (IG: 120k)',
+    channelUrl: 'https://instagram.com/pooja_aesthetic',
+    goals: 'Get clear 30-day content strategy and brand sponsor pitch deck',
+    bio: 'Fashion curator & daily lifestyle creator focusing on minimalist thrift and conscious wear.',
+    avatarUrl: ''
+  }
+];
+
+export const initialOrders = [
+  {
+    _id: 'ord-101',
+    orderId: 'ORD-9842',
+    creatorId: 'creator-demo-1',
+    creatorName: 'Aarav Sharma',
+    creatorEmail: 'aarav@creator.in',
+    creatorPhone: '+91 98765 43210',
+    creatorHandle: '@aaravcodes',
+    serviceId: 'reel-editing',
+    serviceTitle: 'Reel Editing',
+    status: 'in_progress', // 7 stages: payment_pending, order_confirmed, brief_received, in_progress, review_clarification, delivered, completed
+    pricing: {
+      baseAmount: 500,
+      discountAmount: 50,
+      taxAmount: 0,
+      totalAmount: 450,
+      currency: 'INR',
+      isLifetime: false,
+      paymentMethod: 'UPI (GPay)',
+      paymentStatus: 'paid',
+      transactionId: 'UPI-9923847291',
+      couponCode: 'PULAAOO50'
+    },
+    brief: {
+      goal: 'Turn 3-minute screen recording tutorial into high-retention 45-second reel with kinetic code captions',
+      footageUrl: 'https://drive.google.com/drive/folders/demo-aarav-footage-101',
+      socialLink: 'https://instagram.com/aaravcodes',
+      instructions: 'Please cut all silence breaths, add neon green code highlights, and use trending upbeat lofi track.',
+      targetAudience: 'Software engineers & computer science students',
+      referenceLinks: 'https://instagram.com/p/demo-reference'
+    },
+    delivery: {
+      expectedDate: new Date(Date.now() + 86400000).toISOString(),
+      deliverableUrl: '',
+      deliveryNotes: 'Lead editor assigned. Sound design underway.',
+      deliveredAt: null
+    },
+    assignedTo: {
+      name: 'Rohit K. (Senior Video Editor)',
+      role: 'In-House Production Lead',
+      email: 'rohit@pulaaoo.in'
+    },
+    clarificationNeeded: false,
+    messages: [
+      {
+        _id: 'msg-1',
+        sender: 'system',
+        senderName: 'Pulaaoo Bot',
+        text: 'Order #ORD-9842 confirmed! Brief received and assigned to Rohit K.',
+        timestamp: new Date(Date.now() - 3600000 * 3).toISOString()
+      },
+      {
+        _id: 'msg-2',
+        sender: 'creator',
+        senderName: 'Aarav Sharma',
+        text: 'Hi team, please ensure the python terminal text is clearly zoomed in around 0:15!',
+        timestamp: new Date(Date.now() - 3600000 * 2).toISOString()
+      },
+      {
+        _id: 'msg-3',
+        sender: 'admin',
+        senderName: 'Rohit K.',
+        text: 'Noted Aarav! We are applying dynamic punch-in zooms at that exact timestamp.',
+        timestamp: new Date(Date.now() - 3600000 * 1).toISOString()
+      }
+    ],
+    review: null,
+    createdAt: new Date(Date.now() - 3600000 * 5).toISOString()
   },
   {
-    _id: 'case-3',
-    category: 'BUSINESS PODCASTER',
-    platform: 'FULL RETENTION STACK',
-    title: 'Repurposing 1 Episode Into 15 Viral Reels',
-    description: 'Automated multi-cam podcast recording setup in Delhi studio. Every hour of dialogue turned into 12 retention-optimized micro reels and 1 high-CTR YouTube highlight.',
-    metrics: [
-      { label: 'Monthly Output:', value: '24 Reels + 4 Full EPs', highlight: true },
-      { label: 'Spotify Chart Rank:', value: 'Top #12 in India', highlight: false },
-      { label: 'Time Saved By Host:', value: '40+ Hours / Month', highlight: true }
-    ]
+    _id: 'ord-102',
+    orderId: 'ORD-9843',
+    creatorId: 'creator-demo-2',
+    creatorName: 'Pooja Verma',
+    creatorEmail: 'pooja@lifestyle.in',
+    creatorPhone: '+91 98222 33445',
+    creatorHandle: '@pooja_aesthetic',
+    serviceId: 'social-media-manager',
+    serviceTitle: 'Social Media Manager (SMM)',
+    status: 'delivered',
+    pricing: {
+      baseAmount: 999,
+      discountAmount: 0,
+      taxAmount: 0,
+      totalAmount: 999,
+      currency: 'INR',
+      isLifetime: true,
+      paymentMethod: 'UPI (PhonePe)',
+      paymentStatus: 'paid',
+      transactionId: 'UPI-8847291048',
+      couponCode: ''
+    },
+    brief: {
+      goal: 'Audit current grid aesthetic and create 30-day viral roadmap for autumn thrift lookbooks',
+      footageUrl: '',
+      socialLink: 'https://instagram.com/pooja_aesthetic',
+      instructions: 'Need hooks that do not sound robotic or salesy.',
+      targetAudience: 'College women & young working professionals aged 18-28'
+    },
+    delivery: {
+      expectedDate: new Date(Date.now() - 3600000 * 2).toISOString(),
+      deliverableUrl: 'https://drive.google.com/file/d/pulaaoo-pooja-30day-roadmap.pdf/view',
+      deliveryNotes: 'Your full 360° Audit & 30-Day Strategy is ready! Download the PDF above.',
+      deliveredAt: new Date(Date.now() - 3600000 * 2).toISOString()
+    },
+    assignedTo: {
+      name: 'Sneha Mehta (Growth Lead)',
+      role: 'Content Strategist',
+      email: 'sneha@pulaaoo.in'
+    },
+    clarificationNeeded: false,
+    messages: [
+      {
+        _id: 'msg-4',
+        sender: 'system',
+        senderName: 'Pulaaoo Bot',
+        text: 'Order #ORD-9843 has been delivered! Please review your strategy deck.',
+        timestamp: new Date(Date.now() - 3600000 * 2).toISOString()
+      }
+    ],
+    review: {
+      rating: 5,
+      comment: 'Super crisp roadmap! The 50 viral hooks alone gave me clarity for the entire month.',
+      reviewedAt: new Date(Date.now() - 3600000).toISOString()
+    },
+    createdAt: new Date(Date.now() - 86400000 * 2).toISOString()
   }
 ];
 
 export const memoryStore = {
+  services: [...initialServices],
+  creators: [...initialCreators],
+  orders: [...initialOrders],
   bookings: [
     {
       _id: 'demo-lead-1',
@@ -190,55 +387,75 @@ export const memoryStore = {
       estimatedBudget: 85000,
       source: 'web_modal',
       createdAt: new Date(Date.now() - 3600000 * 4).toISOString()
-    },
-    {
-      _id: 'demo-lead-2',
-      name: 'Pooja Kapoor',
-      handle: '@poojalifestyle (IG: 340k)',
-      service: 'editing',
-      followerBracket: 'high',
-      message: 'Need 20 high-energy fashion reels with sound design.',
-      phone: '+91 98111 67890',
-      email: 'pooja@lifestyle.in',
-      status: 'new',
-      estimatedBudget: 56000,
-      source: 'web_modal',
-      createdAt: new Date(Date.now() - 3600000 * 12).toISOString()
-    },
-    {
-      _id: 'demo-lead-3',
-      name: 'Vikram Seth',
-      handle: 'The Fintech Show (Podcast)',
-      service: 'shoot',
-      followerBracket: 'mid',
-      message: 'Multi-cam studio shoot in Delhi Hub for 2 days.',
-      phone: '+91 99900 45678',
-      email: 'vikram@fintechshow.com',
-      status: 'contacted',
-      estimatedBudget: 74000,
-      source: 'shoot_configurator',
-      createdAt: new Date(Date.now() - 3600000 * 24).toISOString()
     }
   ],
-  shootBookings: [
+  shootBookings: [],
+  talents: [],
+  caseStudies: [],
+  coupons: [
+    { code: 'PULAAOO50', discount: 50, type: 'flat' },
+    { code: 'ZERO100', discount: 100, type: 'flat' },
+    { code: 'LAUNCH20', discount: 20, type: 'percentage' }
+  ],
+  staffAccounts: [
     {
-      _id: 'shoot-1',
-      city: 'mumbai',
-      shootType: 'cinematic',
-      days: 1,
-      gearAddons: [
-        { id: 'fx3', name: 'Dual Sony FX3 4K Kit', pricePerDay: 4000 },
-        { id: 'aputure', name: 'Aputure Studio Lighting Kit', pricePerDay: 3000 }
-      ],
-      estimatedCost: 42000,
-      crewDetails: '4-Person Cinema Crew: Lead DP + Gaffer + Sound Guy + Assistant',
-      clientName: 'Demo Client',
-      clientHandle: '@democreator',
-      status: 'confirmed',
-      createdAt: new Date().toISOString()
+      _id: 'staff-super-1',
+      name: 'Pulaaoo Super Admin',
+      email: 'admin@pulaaoo.in',
+      role: 'Super Admin',
+      city: 'Mumbai',
+      specialty: 'Platform Admin',
+      isActive: true,
+      createdBy: 'System',
+      createdAt: new Date(Date.now() - 86400000 * 30).toISOString()
+    },
+    {
+      _id: 'staff-ops-1',
+      name: 'Sneha Mehta',
+      email: 'sneha@pulaaoo.in',
+      role: 'Operations Manager',
+      city: 'Bengaluru',
+      specialty: 'Order Lifecycle & Assignment',
+      isActive: true,
+      createdBy: 'Super Admin',
+      createdAt: new Date(Date.now() - 86400000 * 14).toISOString()
+    },
+    {
+      _id: 'staff-provider-1',
+      name: 'Rohit K.',
+      email: 'rohit@pulaaoo.in',
+      role: 'Service Provider',
+      city: 'Delhi NCR',
+      specialty: 'Senior Video Editor',
+      isActive: true,
+      createdBy: 'Super Admin',
+      createdAt: new Date(Date.now() - 86400000 * 10).toISOString()
     }
   ],
-  talents: [...initialTalents],
-  caseStudies: [...initialCaseStudies],
-  quotes: []
+  auditLogs: [
+    {
+      _id: 'audit-init-1',
+      action: 'ORDER_ASSIGNED',
+      entityType: 'order',
+      entityId: 'ORD-9843',
+      summary: 'Assigned order #ORD-9843 to Sneha Mehta (Growth Lead)',
+      details: { assignee: 'Sneha Mehta (Growth Lead)', role: 'Content Strategist' },
+      actorName: 'Sneha Mehta',
+      actorEmail: 'sneha@pulaaoo.in',
+      actorRole: 'Operations Manager',
+      timestamp: new Date(Date.now() - 3600000 * 5).toISOString()
+    },
+    {
+      _id: 'audit-init-2',
+      action: 'ORDER_DELIVERED',
+      entityType: 'order',
+      entityId: 'ORD-9843',
+      summary: 'Published deliverable for order #ORD-9843',
+      details: { deliverableUrl: 'https://drive.google.com/file/d/pulaaoo-pooja-30day-roadmap.pdf/view' },
+      actorName: 'Rohit K.',
+      actorEmail: 'rohit@pulaaoo.in',
+      actorRole: 'Service Provider',
+      timestamp: new Date(Date.now() - 3600000 * 2).toISOString()
+    }
+  ]
 };

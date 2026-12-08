@@ -2,37 +2,87 @@ import React, { useState, useEffect } from 'react';
 import Navbar from './components/Navbar';
 import Hero from './components/Hero';
 import MarqueeTicker from './components/MarqueeTicker';
-import VideoEditingSuite from './components/VideoEditingSuite';
-import ShootConfigurator from './components/ShootConfigurator';
-import TalentRoster from './components/TalentRoster';
-import ScopeCalculator from './components/ScopeCalculator';
-import CaseStudies from './components/CaseStudies';
-import FaqSection from './components/FaqSection';
-import CtaBanner from './components/CtaBanner';
-import Footer from './components/Footer';
-import BookingModal from './components/BookingModal';
+import ServiceCatalogue from './components/ServiceCatalogue';
+import HowItWorks from './components/HowItWorks';
+import PricingMatrix from './components/PricingMatrix';
+import ServiceDetailModal from './components/ServiceDetailModal';
+import BookingCheckoutModal from './components/BookingCheckoutModal';
+import OrderDetailModal from './components/OrderDetailModal';
+import InvoiceModal from './components/InvoiceModal';
+import AuthModal from './components/AuthModal';
+import CreatorDashboard from './components/CreatorDashboard';
 import AdminDashboard from './components/AdminDashboard';
+import FaqSection from './components/FaqSection';
+import Footer from './components/Footer';
 import Toast from './components/Toast';
-import { fetchHealth } from './services/api';
+import AICreatorCoach from './components/AICreatorCoach';
+import NotFoundPage from './components/NotFoundPage';
+import StaffPortalLogin from './components/StaffPortalLogin';
+
+import { fetchHealth, fetchServices } from './services/api';
 import { MessageCircle } from 'lucide-react';
 
 export default function App() {
-  const [activeView, setActiveView] = useState('main'); // 'main' or 'admin'
-  const [modalState, setModalState] = useState({
-    isOpen: false,
-    service: 'all',
-    prefillNotes: ''
-  });
-  const [toast, setToast] = useState({ visible: false, message: '' });
+  const [activeView, setActiveView] = useState(() => {
+    const p = typeof window !== 'undefined' ? window.location.pathname.replace(/\/+$/, '') : '';
+    if (p === '/ops-portal' || p === '/admin-login') return 'staff-login';
+    if (p && p !== '' && p !== '/index.html') return '404';
+    return 'main';
+  }); // 'main', 'creator', 'admin', 'staff-login', '404'
+  const [accountRole, setAccountRole] = useState('creator'); // 'guest', 'creator', 'admin'
+  const [adminRole, setAdminRole] = useState('Super Admin'); // 'Super Admin', 'Operations Manager', 'Service Provider'
+  const [adminUser, setAdminUser] = useState(null);
+  const [activeAccountId, setActiveAccountId] = useState('creator-aarav');
+  const [services, setServices] = useState([]);
   const [dbStatus, setDbStatus] = useState(null);
 
+  // Authenticated Creator Session State
+  const [creator, setCreator] = useState(() => {
+    try {
+      const saved = localStorage.getItem('pulaaoo_creator');
+      if (saved) return JSON.parse(saved);
+    } catch (e) {}
+    // Default demo creator Aarav Sharma for immediate testability
+    return {
+      _id: 'creator-demo-1',
+      name: 'Aarav Sharma',
+      email: 'aarav@creator.in',
+      phone: '+91 98765 43210',
+      city: 'Bengaluru',
+      category: 'YouTuber',
+      handle: '@aaravcodes',
+      channelUrl: 'https://youtube.com/@aaravcodes',
+      goals: 'Scale short-form presence and outsource reel editing'
+    };
+  });
+
+  // Modals State
+  const [authModalOpen, setAuthModalOpen] = useState(false);
+  const [bookModal, setBookModal] = useState({ isOpen: false, service: null });
+  const [detailModal, setDetailModal] = useState({ isOpen: false, service: null });
+  const [orderDetailModal, setOrderDetailModal] = useState({ isOpen: false, order: null });
+  const [invoiceModal, setInvoiceModal] = useState({ isOpen: false, order: null });
+  const [toast, setToast] = useState({ visible: false, message: '' });
+  const [dashboardRefreshKey, setDashboardRefreshKey] = useState(0);
+  const [aiCoachOpen, setAiCoachOpen] = useState(false);
+
+  // Initial Data Loading
   useEffect(() => {
     fetchHealth().then(res => {
       if (res && res.database) {
         setDbStatus(res.database);
       }
     }).catch(() => {});
+
+    loadServices();
   }, []);
+
+  const loadServices = async () => {
+    const list = await fetchServices();
+    if (list && list.length > 0) {
+      setServices(list);
+    }
+  };
 
   const showToast = (message) => {
     setToast({ visible: true, message });
@@ -41,16 +91,113 @@ export default function App() {
     }, 4000);
   };
 
-  const handleOpenModal = (options = {}) => {
-    setModalState({
-      isOpen: true,
-      service: options.service || 'all',
-      prefillNotes: options.prefillNotes || ''
-    });
+  const handleLogout = () => {
+    setCreator(null);
+    setAccountRole('guest');
+    setActiveAccountId('guest');
+    setActiveView('main');
+    try {
+      localStorage.removeItem('pulaaoo_creator');
+    } catch (e) {}
+    showToast('Logged out successfully');
   };
 
-  const handleCloseModal = () => {
-    setModalState(prev => ({ ...prev, isOpen: false }));
+  const handleAuthSuccess = (userData, meta = {}) => {
+    if (meta?.roleType === 'admin') {
+      setCreator(null);
+      setAccountRole('admin');
+      setAdminRole(meta.adminRole || 'Super Admin');
+      setAdminUser(userData || null);
+      setActiveAccountId('staff-gmail');
+      setActiveView('admin');
+      try {
+        localStorage.removeItem('pulaaoo_creator');
+      } catch (e) {}
+      return;
+    }
+
+    setCreator(userData);
+    setAccountRole('creator');
+    setActiveAccountId('custom');
+    setDashboardRefreshKey(k => k + 1);
+    setActiveView('creator');
+    try {
+      localStorage.setItem('pulaaoo_creator', JSON.stringify(userData));
+    } catch (e) {}
+  };
+
+  const handleSwitchTestAccount = (account) => {
+    setActiveAccountId(account.id);
+    if (account.roleType === 'guest') {
+      handleLogout();
+      return;
+    }
+
+    if (account.roleType === 'admin') {
+      setCreator(null);
+      setAccountRole('admin');
+      setAdminRole(account.adminRole || 'Super Admin');
+      setAdminUser(account.user || null);
+      setActiveView('admin');
+      showToast(`Switched to ${account.label} (${account.adminRole})`);
+      return;
+    }
+
+    // Creator account
+    setCreator(account.user);
+    setAccountRole('creator');
+    try {
+      localStorage.setItem('pulaaoo_creator', JSON.stringify(account.user));
+    } catch (e) {}
+    setDashboardRefreshKey(k => k + 1);
+    setActiveView('creator');
+    showToast(`Switched to Creator: ${account.label}`);
+  };
+
+  const handleStartJourney = () => {
+    if (!creator) {
+      setAuthModalOpen(true);
+    } else {
+      const el = document.getElementById('services');
+      if (el) el.scrollIntoView({ behavior: 'smooth' });
+      else setActiveView('main');
+    }
+  };
+
+  const handleExploreServices = () => {
+    setActiveView('main');
+    setTimeout(() => {
+      const el = document.getElementById('services');
+      if (el) el.scrollIntoView({ behavior: 'smooth' });
+    }, 50);
+  };
+
+  const handleOpenBookModal = (service) => {
+    // If passed a basic object or id, look up full service
+    let full = service;
+    if (service && service.serviceId) {
+      const match = services.find(s => s.serviceId === service.serviceId);
+      if (match) full = match;
+    }
+    setBookModal({ isOpen: true, service: full });
+  };
+
+  const handleOpenDetailModal = (service) => {
+    setDetailModal({ isOpen: true, service });
+  };
+
+  const handleSelectOrder = (order) => {
+    setOrderDetailModal({ isOpen: true, order });
+  };
+
+  const handleViewInvoice = (order) => {
+    setInvoiceModal({ isOpen: true, order });
+  };
+
+  const handleOrderCreated = (newOrder) => {
+    showToast(`Order #${newOrder.orderId} booked! Opening in Creator Dashboard.`);
+    setDashboardRefreshKey(k => k + 1);
+    setActiveView('creator');
   };
 
   return (
@@ -60,54 +207,177 @@ export default function App() {
 
       {/* Navigation Header */}
       <Navbar 
-        onOpenModal={handleOpenModal} 
+        onStartJourney={handleStartJourney}
+        onOpenAuth={() => setAuthModalOpen(true)}
+        creator={creator}
+        accountRole={accountRole}
+        onLogout={handleLogout}
         activeView={activeView}
         setActiveView={setActiveView}
         dbStatus={dbStatus}
+        activeAccountId={activeAccountId}
+        onSwitchTestAccount={handleSwitchTestAccount}
+        adminRole={adminRole}
       />
 
-      {/* Public View vs Admin CRM View */}
-      {activeView === 'main' ? (
-        <main>
-          <Hero onOpenModal={handleOpenModal} />
-          <MarqueeTicker />
-          <VideoEditingSuite onOpenModal={handleOpenModal} showToast={showToast} />
-          <ShootConfigurator onOpenModal={handleOpenModal} />
-          <TalentRoster onOpenModal={handleOpenModal} />
-          <ScopeCalculator onOpenModal={handleOpenModal} showToast={showToast} />
-          <CaseStudies />
-          <FaqSection />
-          <CtaBanner onOpenModal={handleOpenModal} />
-          <Footer onOpenModal={handleOpenModal} />
+      {activeView === 'staff-login' && (
+        <StaffPortalLogin
+          onAuthSuccess={handleAuthSuccess}
+          onSwitchTestAccount={handleSwitchTestAccount}
+          onGoHome={() => {
+            window.history.pushState({}, '', '/');
+            setActiveView('main');
+          }}
+          showToast={showToast}
+        />
+      )}
 
-          {/* Floating WhatsApp Quick Action Button */}
-          <div className="fixed bottom-6 right-6 z-30 flex items-center gap-3">
+      {activeView === '404' && (
+        <NotFoundPage
+          onGoHome={() => {
+            window.history.pushState({}, '', '/');
+            setActiveView('main');
+          }}
+          onExploreServices={() => {
+            window.history.pushState({}, '', '/');
+            setActiveView('main');
+            setTimeout(() => {
+              document.getElementById('services')?.scrollIntoView({ behavior: 'smooth' });
+            }, 100);
+          }}
+          onOpenAICoach={() => setAiCoachOpen(true)}
+        />
+      )}
+
+      {/* Main Views */}
+      {activeView === 'main' && (
+        <main>
+          {/* Hero Section */}
+          <Hero 
+            onStartJourney={handleStartJourney}
+            onExploreServices={handleExploreServices}
+            onBookService={handleOpenBookModal}
+            onOpenAICoach={() => setAiCoachOpen(true)}
+          />
+
+          <MarqueeTicker />
+
+          {/* 6 Essential Services Catalogue */}
+          <ServiceCatalogue 
+            services={services}
+            onSelectService={handleOpenBookModal}
+            onViewDetail={handleOpenDetailModal}
+          />
+
+          {/* 6-Step Creator Journey */}
+          <HowItWorks onStartJourney={handleStartJourney} />
+
+          {/* Initial Pricing Matrix (₹500 Reel & ₹999 Lifetime SMM) */}
+          <PricingMatrix onBookService={handleOpenBookModal} />
+
+          {/* FAQs & Product Rules */}
+          <FaqSection />
+
+          {/* Footer */}
+          <Footer onStartJourney={handleStartJourney} />
+
+          {/* Floating WhatsApp Action Button */}
+          <div className="fixed bottom-4 right-3 sm:bottom-6 sm:right-6 z-30 flex items-center gap-3">
             <a 
-              href="https://wa.me/919876543210?text=Hi%20PULAA%E2%88%9E!%20I%20am%20an%20influencer%20interested%20in%20your%20services." 
+              href="https://wa.me/919876543210?text=Hi%20PULAAOO!%20I%20am%20a%20creator%20and%20want%20to%20book%20a%20service." 
               target="_blank" 
               rel="noreferrer"
-              className="flex items-center gap-2.5 bg-[#B8F500] hover:bg-[#c9ff1a] text-[#140124] px-4 py-3 rounded-full font-bold text-xs shadow-2xl transition-all transform hover:scale-105" 
-              title="Direct WhatsApp Hotline"
+              className="flex items-center gap-2 bg-[#B8F500] hover:bg-[#c9ff1a] text-[#140124] p-3 sm:px-4 sm:py-3 rounded-full font-bold text-xs shadow-2xl transition-all transform hover:scale-105" 
+              title="Direct WhatsApp Creator Fast Lane"
             >
               <MessageCircle className="w-5 h-5 fill-current" />
               <span className="hidden sm:inline">WhatsApp Fast Lane</span>
             </a>
           </div>
         </main>
-      ) : (
+      )}
+
+      {activeView === 'creator' && (
+        <CreatorDashboard 
+          creator={creator}
+          refreshKey={dashboardRefreshKey}
+          onOpenBookModal={handleOpenBookModal}
+          onSelectOrder={handleSelectOrder}
+          onEditProfile={() => setAuthModalOpen(true)}
+          showToast={showToast}
+        />
+      )}
+
+      {activeView === 'admin' && (
         <AdminDashboard 
           onBackToPublic={() => setActiveView('main')} 
           showToast={showToast}
           dbStatus={dbStatus}
+          adminRole={adminRole}
+          setAdminRole={setAdminRole}
+          adminUser={adminUser}
         />
       )}
 
-      {/* Dynamic Booking & Intake Modal */}
-      <BookingModal 
-        isOpen={modalState.isOpen}
-        onClose={handleCloseModal}
-        initialOptions={modalState}
+      {/* MODALS */}
+
+      {/* 1. Free Register / Login Modal */}
+      <AuthModal 
+        isOpen={authModalOpen}
+        onClose={() => setAuthModalOpen(false)}
+        onAuthSuccess={handleAuthSuccess}
+        onSwitchTestAccount={handleSwitchTestAccount}
         showToast={showToast}
+      />
+
+      {/* 2. Service Detail Modal */}
+      <ServiceDetailModal 
+        service={detailModal.service}
+        isOpen={detailModal.isOpen}
+        onClose={() => setDetailModal({ isOpen: false, service: null })}
+        onBookNow={(s) => {
+          setDetailModal({ isOpen: false, service: null });
+          handleOpenBookModal(s);
+        }}
+      />
+
+      {/* 3. Booking & Checkout Intake Modal */}
+      <BookingCheckoutModal 
+        isOpen={bookModal.isOpen}
+        onClose={() => setBookModal({ isOpen: false, service: null })}
+        selectedService={bookModal.service}
+        creator={creator}
+        showToast={showToast}
+        onOrderCreated={handleOrderCreated}
+      />
+
+      {/* 4. Order Detail & Lifecycle Tracking Modal */}
+      <OrderDetailModal 
+        isOpen={orderDetailModal.isOpen}
+        order={orderDetailModal.order}
+        onClose={() => setOrderDetailModal({ isOpen: false, order: null })}
+        onUpdateOrder={(updated) => {
+          setOrderDetailModal({ isOpen: true, order: updated });
+          setDashboardRefreshKey(k => k + 1);
+        }}
+        showToast={showToast}
+        onViewInvoice={handleViewInvoice}
+      />
+
+      {/* 5. Printable Tax Invoice / Receipt Modal */}
+      <InvoiceModal 
+        isOpen={invoiceModal.isOpen}
+        order={invoiceModal.order}
+        onClose={() => setInvoiceModal({ isOpen: false, order: null })}
+      />
+
+      {/* 6. AI Mode Creator Growth Coach */}
+      <AICreatorCoach 
+        isOpen={aiCoachOpen}
+        onToggle={() => setAiCoachOpen(prev => !prev)}
+        creator={creator}
+        onSelectService={handleOpenBookModal}
+        onViewDetail={handleOpenDetailModal}
       />
 
       {/* Toast Notification Container */}

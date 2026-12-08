@@ -1,0 +1,16 @@
+{
+  "modelName": "Pulaaoo-Hinglish-MLP-v1",
+  "architecture": {
+    "inputDim": 5885,
+    "hiddenDim": 64,
+    "numClasses": 45,
+    "features": "Word(1-2) + Subword Char(3-4) Sublinear TF-IDF"
+  },
+  "metrics": {
+    "validationAccuracy": 75.85,
+    "trainAccuracy": 99.93,
+    "numExamples": 1462,
+    "numIntents": 45
+  },
+  "finalLoss": 0.36513
+}

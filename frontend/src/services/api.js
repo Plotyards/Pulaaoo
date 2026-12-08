@@ -5,6 +5,14 @@
 
 const API_BASE = '/api';
 
+const buildActorHeaders = (actor = {}) => {
+  const headers = { 'Content-Type': 'application/json' };
+  if (actor?.role) headers['X-Admin-Role'] = actor.role;
+  if (actor?.name) headers['X-Admin-Name'] = actor.name;
+  if (actor?.email) headers['X-Admin-Email'] = actor.email;
+  return headers;
+};
+
 export const fetchHealth = async () => {
   try {
     const res = await fetch(`${API_BASE}/health`);
@@ -145,5 +153,293 @@ export const fetchBookingStatsAPI = async () => {
     return await res.json();
   } catch (err) {
     return { success: false, data: null };
+  }
+};
+
+/* ==========================================================
+ * PULAAOO ZERO-TO-CREATOR MARKETPLACE SERVICES & ORDERS APIs
+ * ========================================================== */
+
+export const fetchServices = async () => {
+  try {
+    const res = await fetch(`${API_BASE}/services`);
+    const data = await res.json();
+    return data.success ? data.data : [];
+  } catch (err) {
+    console.warn('API error fetching services:', err);
+    return [];
+  }
+};
+
+export const updateServiceAPI = async (id, serviceData, actor = {}) => {
+  try {
+    const res = await fetch(`${API_BASE}/services/${id}`, {
+      method: 'PUT',
+      headers: buildActorHeaders(actor),
+      body: JSON.stringify(serviceData)
+    });
+    return await res.json();
+  } catch (err) {
+    return { success: false, message: err.message };
+  }
+};
+
+export const fetchOrders = async (filters = {}) => {
+  try {
+    const params = new URLSearchParams();
+    if (filters.creatorId) params.append('creatorId', filters.creatorId);
+    if (filters.creatorEmail) params.append('creatorEmail', filters.creatorEmail);
+    if (filters.status) params.append('status', filters.status);
+    if (filters.search) params.append('search', filters.search);
+
+    const res = await fetch(`${API_BASE}/orders?${params.toString()}`);
+    const data = await res.json();
+    return data.success ? data.data : [];
+  } catch (err) {
+    console.warn('API error fetching orders:', err);
+    return [];
+  }
+};
+
+export const fetchOrderById = async (id) => {
+  try {
+    const res = await fetch(`${API_BASE}/orders/${id}`);
+    const data = await res.json();
+    return data.success ? data.data : null;
+  } catch (err) {
+    return null;
+  }
+};
+
+export const createOrderAPI = async (orderPayload) => {
+  try {
+    const res = await fetch(`${API_BASE}/orders`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(orderPayload)
+    });
+    return await res.json();
+  } catch (err) {
+    return { success: false, message: 'Network error placing order', error: err.message };
+  }
+};
+
+export const updateOrderStatusAPI = async (id, status, extra = {}, actor = {}) => {
+  try {
+    const res = await fetch(`${API_BASE}/orders/${id}/status`, {
+      method: 'PATCH',
+      headers: buildActorHeaders(actor),
+      body: JSON.stringify({ status, ...extra })
+    });
+    return await res.json();
+  } catch (err) {
+    return { success: false, message: err.message };
+  }
+};
+
+export const assignOrderAPI = async (id, assignee, actor = {}) => {
+  try {
+    const res = await fetch(`${API_BASE}/orders/${id}/assign`, {
+      method: 'PATCH',
+      headers: buildActorHeaders(actor),
+      body: JSON.stringify(assignee)
+    });
+    return await res.json();
+  } catch (err) {
+    return { success: false, message: err.message };
+  }
+};
+
+export const deliverOrderAPI = async (id, deliveryData, actor = {}) => {
+  try {
+    const res = await fetch(`${API_BASE}/orders/${id}/deliver`, {
+      method: 'PATCH',
+      headers: buildActorHeaders(actor),
+      body: JSON.stringify(deliveryData)
+    });
+    return await res.json();
+  } catch (err) {
+    return { success: false, message: err.message };
+  }
+};
+
+export const addOrderMessageAPI = async (id, messageData, actor = {}) => {
+  try {
+    const res = await fetch(`${API_BASE}/orders/${id}/messages`, {
+      method: 'POST',
+      headers: buildActorHeaders(actor),
+      body: JSON.stringify(messageData)
+    });
+    return await res.json();
+  } catch (err) {
+    return { success: false, message: err.message };
+  }
+};
+
+export const addOrderReviewAPI = async (id, reviewData) => {
+  try {
+    const res = await fetch(`${API_BASE}/orders/${id}/review`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(reviewData)
+    });
+    return await res.json();
+  } catch (err) {
+    return { success: false, message: err.message };
+  }
+};
+
+export const registerCreatorAPI = async (creatorData) => {
+  try {
+    const res = await fetch(`${API_BASE}/creators/register`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(creatorData)
+    });
+    return await res.json();
+  } catch (err) {
+    return { success: false, message: err.message };
+  }
+};
+
+export const fetchCreatorsAPI = async () => {
+  try {
+    const res = await fetch(`${API_BASE}/creators`);
+    const data = await res.json();
+    return data.success ? data.data : [];
+  } catch (err) {
+    return [];
+  }
+};
+
+export const updateCreatorProfileAPI = async (id, updates) => {
+  try {
+    const res = await fetch(`${API_BASE}/creators/${id}`, {
+      method: 'PUT',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(updates)
+    });
+    return await res.json();
+  } catch (err) {
+    return { success: false, message: err.message };
+  }
+};
+
+export const validateCouponAPI = async (code, amount) => {
+  try {
+    const res = await fetch(`${API_BASE}/coupons/validate`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ code, amount })
+    });
+    return await res.json();
+  } catch (err) {
+    return { success: false, message: 'Could not validate coupon' };
+  }
+};
+
+export const askAICoachAPI = async (message, creator = null, history = []) => {
+  try {
+    const res = await fetch(`${API_BASE}/ai/chat`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ message, creator, history })
+    });
+    return await res.json();
+  } catch (err) {
+    return { success: false, message: 'Could not reach AI Coach' };
+  }
+};
+
+export const sendGmailOtpAPI = async (payload) => {
+  try {
+    const res = await fetch(`${API_BASE}/creators/send-otp`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(payload)
+    });
+    return await res.json();
+  } catch (err) {
+    return { success: false, message: 'Network error sending OTP' };
+  }
+};
+
+export const verifyGmailOtpAPI = async (payload) => {
+  try {
+    const res = await fetch(`${API_BASE}/creators/verify-otp`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(payload)
+    });
+    return await res.json();
+  } catch (err) {
+    return { success: false, message: 'Network error verifying OTP' };
+  }
+};
+
+/* ==========================================================
+ * ADMIN RBAC, AUDIT LOGS & STAFF ACCOUNT MANAGEMENT
+ * ========================================================== */
+
+export const fetchAuditLogsAPI = async (filters = {}, actor = {}) => {
+  try {
+    const params = new URLSearchParams();
+    if (filters.role && filters.role !== 'all') params.append('role', filters.role);
+    if (filters.action && filters.action !== 'all') params.append('action', filters.action);
+    const res = await fetch(`${API_BASE}/admin/audit-logs?${params.toString()}`, {
+      headers: buildActorHeaders(actor)
+    });
+    return await res.json();
+  } catch (err) {
+    return { success: false, data: [], message: err.message };
+  }
+};
+
+export const fetchStaffAccountsAPI = async (actor = {}) => {
+  try {
+    const res = await fetch(`${API_BASE}/admin/staff`, {
+      headers: buildActorHeaders(actor)
+    });
+    return await res.json();
+  } catch (err) {
+    return { success: false, data: [], message: err.message };
+  }
+};
+
+export const createStaffAccountAPI = async (staffPayload, actor = {}) => {
+  try {
+    const res = await fetch(`${API_BASE}/admin/staff`, {
+      method: 'POST',
+      headers: buildActorHeaders(actor),
+      body: JSON.stringify(staffPayload)
+    });
+    return await res.json();
+  } catch (err) {
+    return { success: false, message: err.message };
+  }
+};
+
+export const updateStaffAccountAPI = async (id, updates, actor = {}) => {
+  try {
+    const res = await fetch(`${API_BASE}/admin/staff/${id}`, {
+      method: 'PATCH',
+      headers: buildActorHeaders(actor),
+      body: JSON.stringify(updates)
+    });
+    return await res.json();
+  } catch (err) {
+    return { success: false, message: err.message };
+  }
+};
+
+export const deleteStaffAccountAPI = async (id, actor = {}) => {
+  try {
+    const res = await fetch(`${API_BASE}/admin/staff/${id}`, {
+      method: 'DELETE',
+      headers: buildActorHeaders(actor)
+    });
+    return await res.json();
+  } catch (err) {
+    return { success: false, message: err.message };
   }
 };

@@ -7,6 +7,9 @@ export const connectDB = async () => {
   try {
     const conn = await mongoose.connect(mongoUri, {
       serverSelectionTimeoutMS: 2500,
+      maxPoolSize: 100,
+      minPoolSize: 10,
+      socketTimeoutMS: 45000
     });
     isDbConnected = true;
     console.log(`✅ MongoDB Connected successfully: ${conn.connection.host}`);
@@ -19,6 +22,8 @@ export const connectDB = async () => {
     return false;
   }
 };
+
+export const isMongoConnected = () => isDbConnected;
 
 export const getDbStatus = () => ({
   connected: isDbConnected,
