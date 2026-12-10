@@ -1,11 +1,17 @@
 import React, { useState } from 'react';
 import { 
   Scissors, TrendingUp, Search, Megaphone, 
-  FileEdit, Camera, Check, ArrowRight, Eye, Sparkles, Shield 
+  FileEdit, Camera, Check, ArrowRight, Eye, Sparkles, Shield, Lock 
 } from 'lucide-react';
 import { ServiceCatalogueSkeleton } from './Skeleton';
 
-export default function ServiceCatalogue({ services = [], onSelectService, onViewDetail }) {
+export default function ServiceCatalogue({
+  services = [],
+  hasCreatorProfile = false,
+  onSelectService,
+  onViewDetail,
+  onOpenAuth
+}) {
   const [activeTab, setActiveTab] = useState('all');
 
   const getServiceIcon = (id) => {
@@ -120,30 +126,49 @@ export default function ServiceCatalogue({ services = [], onSelectService, onVie
                     {service.tagline || service.description}
                   </p>
 
-                  {/* Pricing Box */}
-                  <div className="p-3.5 rounded-2xl bg-[#140124]/90 border border-[#450F73]/80 mb-5">
-                    <div className="flex items-baseline justify-between">
-                      <div>
-                        <span className="text-2xl sm:text-3xl font-mono font-extrabold text-[#B8F500]">
-                          ₹{service.price}
-                        </span>
-                        <span className="text-[11px] text-[#D4C3EC] ml-2 font-medium">
-                          {service.pricingType === 'one_time_lifetime' 
-                            ? 'One-Time Lifetime' 
-                            : (service.pricingNote || 'Per booking')}
+                  {/* Pricing Box (Only shown after creator creates profile) */}
+                  {hasCreatorProfile ? (
+                    <div className="p-3.5 rounded-2xl bg-[#140124]/90 border border-[#450F73]/80 mb-5">
+                      <div className="flex items-baseline justify-between">
+                        <div>
+                          <span className="text-2xl sm:text-3xl font-mono font-extrabold text-[#B8F500]">
+                            ₹{service.price}
+                          </span>
+                          <span className="text-[11px] text-[#D4C3EC] ml-2 font-medium">
+                            {service.pricingType === 'one_time_lifetime' 
+                              ? 'One-Time Lifetime' 
+                              : (service.pricingNote || 'Per booking')}
+                          </span>
+                        </div>
+                        <span className="text-[10px] font-mono text-[#9E88BD]">
+                          {service.revisions}
                         </span>
                       </div>
-                      <span className="text-[10px] font-mono text-[#9E88BD]">
-                        {service.revisions}
-                      </span>
-                    </div>
 
-                    {service.serviceId === 'social-media-manager' && (
-                      <p className="text-[10px] font-mono text-[#B8F500] font-bold mt-1 tracking-tight">
-                        ✓ NOT A SUBSCRIPTION • ONE-TIME AUDIT & ROADMAP
+                      {service.serviceId === 'social-media-manager' && (
+                        <p className="text-[10px] font-mono text-[#B8F500] font-bold mt-1 tracking-tight">
+                          ✓ NOT A SUBSCRIPTION • ONE-TIME AUDIT & ROADMAP
+                        </p>
+                      )}
+                    </div>
+                  ) : (
+                    <button
+                      type="button"
+                      onClick={onOpenAuth}
+                      className="w-full text-left p-3.5 rounded-2xl bg-[#140124]/90 border border-[#5E189B] hover:border-[#B8F500] mb-5 transition-colors group/lock"
+                    >
+                      <div className="flex items-center justify-between gap-2">
+                        <span className="inline-flex items-center gap-1.5 text-xs font-mono font-bold text-[#B8F500]">
+                          <Lock className="w-3.5 h-3.5" />
+                          Create Profile to Unlock Pricing
+                        </span>
+                        <ArrowRight className="w-3.5 h-3.5 text-[#D4C3EC] group-hover/lock:translate-x-1 transition-transform" />
+                      </div>
+                      <p className="text-[10px] text-[#9E88BD] mt-1">
+                        Free creator account • {service.revisions}
                       </p>
-                    )}
-                  </div>
+                    </button>
+                  )}
 
                   {/* Key Deliverables Snapshot */}
                   <div className="space-y-2 mb-6">
@@ -170,10 +195,10 @@ export default function ServiceCatalogue({ services = [], onSelectService, onVie
                   </button>
 
                   <button
-                    onClick={() => onSelectService(service)}
+                    onClick={() => (hasCreatorProfile ? onSelectService(service) : onOpenAuth())}
                     className="py-2.5 px-3 rounded-xl bg-[#B8F500] hover:bg-[#c9ff1a] text-[#140124] text-xs font-bold flex items-center justify-center gap-1.5 transition-all shadow-md hover:scale-[1.02]"
                   >
-                    <span>Book Now</span>
+                    <span>{hasCreatorProfile ? 'Book Now' : 'Unlock & Book'}</span>
                     <ArrowRight className="w-3.5 h-3.5" />
                   </button>
                 </div>

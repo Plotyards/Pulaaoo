@@ -1,14 +1,14 @@
 import React, { useState, useRef, useEffect } from 'react';
 import { 
   Sparkles, Menu, X, LayoutDashboard, Globe, 
-  User, ArrowRight, Layers, HelpCircle, Tag, LogOut, Mail 
+  User, ArrowRight, Layers, HelpCircle, Tag, LogOut, Mail, UserCheck 
 } from 'lucide-react';
 
 export default function Navbar({ 
   onStartJourney, 
   onOpenAuth, 
   creator, 
-  accountRole = 'creator',
+  accountRole = 'guest',
   onLogout,
   activeView, 
   setActiveView, 
@@ -16,6 +16,7 @@ export default function Navbar({
   adminRole
 }) {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const hasCreatorProfile = Boolean(creator && accountRole === 'creator');
 
   return (
     <>
@@ -26,7 +27,11 @@ export default function Navbar({
           INDIA’S CREATOR MARKETPLACE: FREE TO JOIN • PAY PER SERVICE
         </span>
         <span className="text-[#9E88BD] hidden md:inline">|</span>
-        <span className="text-[#D4C3EC] hidden md:inline">Launch Specials: ₹500 Reel Editing & ₹999 Lifetime SMM</span>
+        <span className="text-[#D4C3EC] hidden md:inline">
+          {hasCreatorProfile
+            ? 'Launch Specials: ₹500 Reel Editing & ₹999 Lifetime SMM'
+            : 'Main Feature: Hire Free Social Media Manager • Create Profile to Unlock Pricing'}
+        </span>
         
         {dbStatus && (
           <span className="hidden xl:inline-flex items-center gap-1 px-2 py-0.5 rounded bg-[#260542] border border-[#5E189B] text-[10px] text-[#B8F500]">
@@ -65,15 +70,20 @@ export default function Navbar({
           <nav className="hidden lg:flex items-center gap-6 text-sm font-semibold text-[#D4C3EC]">
             {activeView === 'main' ? (
               <>
+                <a href="#hire-free-smm" className="text-[#B8F500] hover:text-[#c9ff1a] transition-colors flex items-center gap-1.5 font-bold">
+                  <UserCheck className="w-4 h-4" /> Hire Free SMM
+                </a>
                 <a href="#services" className="hover:text-[#B8F500] transition-colors flex items-center gap-1.5">
                   <Layers className="w-4 h-4 text-[#B8F500]" /> Services
                 </a>
                 <a href="#how-it-works" className="hover:text-[#B8F500] transition-colors flex items-center gap-1.5">
                   <Sparkles className="w-4 h-4 text-[#B8F500]" /> How It Works
                 </a>
-                <a href="#pricing" className="hover:text-[#B8F500] transition-colors flex items-center gap-1.5">
-                  <Tag className="w-4 h-4 text-[#B8F500]" /> Pricing
-                </a>
+                {hasCreatorProfile && (
+                  <a href="#pricing" className="hover:text-[#B8F500] transition-colors flex items-center gap-1.5">
+                    <Tag className="w-4 h-4 text-[#B8F500]" /> Pricing
+                  </a>
+                )}
                 <a href="#faqs" className="hover:text-[#B8F500] transition-colors flex items-center gap-1.5">
                   <HelpCircle className="w-4 h-4 text-[#B8F500]" /> FAQs
                 </a>
@@ -165,6 +175,13 @@ export default function Navbar({
         {mobileMenuOpen && (
           <div className="lg:hidden bg-[#1D0233] border-b border-[#450F73] px-4 pt-3 pb-6 space-y-3">
             <a 
+              href="#hire-free-smm" 
+              onClick={() => { setMobileMenuOpen(false); setActiveView('main'); }}
+              className="block py-2 text-sm text-[#B8F500] font-bold"
+            >
+              Hire Free Social Media Manager
+            </a>
+            <a 
               href="#services" 
               onClick={() => { setMobileMenuOpen(false); setActiveView('main'); }}
               className="block py-2 text-sm text-[#D4C3EC] font-semibold"
@@ -178,13 +195,15 @@ export default function Navbar({
             >
               How It Works (6 Steps)
             </a>
-            <a 
-              href="#pricing" 
-              onClick={() => { setMobileMenuOpen(false); setActiveView('main'); }}
-              className="block py-2 text-sm text-[#D4C3EC] font-semibold"
-            >
-              Pricing (₹500 Reel / ₹999 SMM)
-            </a>
+            {hasCreatorProfile && (
+              <a 
+                href="#pricing" 
+                onClick={() => { setMobileMenuOpen(false); setActiveView('main'); }}
+                className="block py-2 text-sm text-[#D4C3EC] font-semibold"
+              >
+                Pricing (₹500 Reel / ₹999 SMM)
+              </a>
+            )}
             <a 
               href="#faqs" 
               onClick={() => { setMobileMenuOpen(false); setActiveView('main'); }}

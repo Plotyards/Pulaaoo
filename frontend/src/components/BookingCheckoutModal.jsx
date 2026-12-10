@@ -48,7 +48,7 @@ export default function BookingCheckoutModal({
     if (selectedService) {
       setServiceId(selectedService.serviceId || 'reel-editing');
       setServiceTitle(selectedService.title || 'Reel Editing');
-      setBasePrice(selectedService.price || 500);
+      setBasePrice(selectedService.price ?? 500);
     }
     if (creator) {
       setCreatorName(creator.name || '');

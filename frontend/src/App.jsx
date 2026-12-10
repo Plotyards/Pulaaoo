@@ -2,6 +2,7 @@ import React, { useState, useEffect } from 'react';
 import Navbar from './components/Navbar';
 import Hero from './components/Hero';
 import MarqueeTicker from './components/MarqueeTicker';
+import HireFreeSmmSection from './components/HireFreeSmmSection';
 import ServiceCatalogue from './components/ServiceCatalogue';
 import HowItWorks from './components/HowItWorks';
 import PricingMatrix from './components/PricingMatrix';
@@ -29,32 +30,34 @@ export default function App() {
     if (p && p !== '' && p !== '/index.html') return '404';
     return 'main';
   }); // 'main', 'creator', 'admin', 'staff-login', '404'
-  const [accountRole, setAccountRole] = useState('creator'); // 'guest', 'creator', 'admin'
-  const [adminRole, setAdminRole] = useState('Super Admin'); // 'Super Admin', 'Operations Manager', 'Service Provider'
-  const [adminUser, setAdminUser] = useState(null);
-  const [activeAccountId, setActiveAccountId] = useState('creator-aarav');
-  const [services, setServices] = useState([]);
-  const [dbStatus, setDbStatus] = useState(null);
-
-  // Authenticated Creator Session State
+  // Authenticated Creator Session State (starts null until creator creates profile or logs in)
   const [creator, setCreator] = useState(() => {
     try {
       const saved = localStorage.getItem('pulaaoo_creator');
       if (saved) return JSON.parse(saved);
     } catch (e) {}
-    // Default demo creator Aarav Sharma for immediate testability
-    return {
-      _id: 'creator-demo-1',
-      name: 'Aarav Sharma',
-      email: 'aarav@creator.in',
-      phone: '+91 98765 43210',
-      city: 'Bengaluru',
-      category: 'YouTuber',
-      handle: '@aaravcodes',
-      channelUrl: 'https://youtube.com/@aaravcodes',
-      goals: 'Scale short-form presence and outsource reel editing'
-    };
+    return null;
   });
+  const [accountRole, setAccountRole] = useState(() => {
+    try {
+      const saved = localStorage.getItem('pulaaoo_creator');
+      if (saved) return 'creator';
+    } catch (e) {}
+    return 'guest';
+  }); // 'guest', 'creator', 'admin'
+  const [adminRole, setAdminRole] = useState('Super Admin'); // 'Super Admin', 'Operations Manager', 'Service Provider'
+  const [adminUser, setAdminUser] = useState(null);
+  const [activeAccountId, setActiveAccountId] = useState(() => {
+    try {
+      const saved = localStorage.getItem('pulaaoo_creator');
+      if (saved) return 'custom';
+    } catch (e) {}
+    return 'guest';
+  });
+  const [services, setServices] = useState([]);
+  const [dbStatus, setDbStatus] = useState(null);
+
+  const hasCreatorProfile = Boolean(creator && accountRole === 'creator');
 
   // Modals State
   const [authModalOpen, setAuthModalOpen] = useState(false);
@@ -164,6 +167,14 @@ export default function App() {
     }
   };
 
+  const handleScrollToFreeSmm = () => {
+    setActiveView('main');
+    setTimeout(() => {
+      const el = document.getElementById('hire-free-smm');
+      if (el) el.scrollIntoView({ behavior: 'smooth' });
+    }, 50);
+  };
+
   const handleExploreServices = () => {
     setActiveView('main');
     setTimeout(() => {
@@ -254,26 +265,39 @@ export default function App() {
         <main>
           {/* Hero Section */}
           <Hero 
+            hasCreatorProfile={hasCreatorProfile}
             onStartJourney={handleStartJourney}
             onExploreServices={handleExploreServices}
             onBookService={handleOpenBookModal}
             onOpenAICoach={() => setAiCoachOpen(true)}
+            onScrollToFreeSmm={handleScrollToFreeSmm}
           />
 
           <MarqueeTicker />
 
+          {/* MAIN FEATURE: Hire Free Social Media Manager */}
+          <HireFreeSmmSection
+            hasCreatorProfile={hasCreatorProfile}
+            onHireFreeSmm={handleOpenBookModal}
+            onOpenAuth={() => setAuthModalOpen(true)}
+          />
+
           {/* 6 Essential Services Catalogue */}
           <ServiceCatalogue 
             services={services}
+            hasCreatorProfile={hasCreatorProfile}
             onSelectService={handleOpenBookModal}
             onViewDetail={handleOpenDetailModal}
+            onOpenAuth={() => setAuthModalOpen(true)}
           />
 
           {/* 6-Step Creator Journey */}
           <HowItWorks onStartJourney={handleStartJourney} />
 
-          {/* Initial Pricing Matrix (₹500 Reel & ₹999 Lifetime SMM) */}
-          <PricingMatrix onBookService={handleOpenBookModal} />
+          {/* Pricing Matrix (Shown ONLY after creator creates their profile) */}
+          {hasCreatorProfile && (
+            <PricingMatrix onBookService={handleOpenBookModal} />
+          )}
 
           {/* FAQs & Product Rules */}
           <FaqSection />
@@ -334,6 +358,8 @@ export default function App() {
       <ServiceDetailModal 
         service={detailModal.service}
         isOpen={detailModal.isOpen}
+        hasCreatorProfile={hasCreatorProfile}
+        onOpenAuth={() => setAuthModalOpen(true)}
         onClose={() => setDetailModal({ isOpen: false, service: null })}
         onBookNow={(s) => {
           setDetailModal({ isOpen: false, service: null });

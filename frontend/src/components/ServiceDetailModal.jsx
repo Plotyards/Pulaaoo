@@ -1,7 +1,7 @@
 import React from 'react';
-import { X, CheckCircle2, Clock, RotateCcw, AlertCircle, ArrowRight, Sparkles, FileText } from 'lucide-react';
+import { X, CheckCircle2, Clock, RotateCcw, AlertCircle, ArrowRight, Sparkles, FileText, Lock } from 'lucide-react';
 
-export default function ServiceDetailModal({ service, isOpen, onClose, onBookNow }) {
+export default function ServiceDetailModal({ service, isOpen, onClose, onBookNow, hasCreatorProfile = false, onOpenAuth }) {
   if (!isOpen || !service) return null;
 
   return (
@@ -37,12 +37,25 @@ export default function ServiceDetailModal({ service, isOpen, onClose, onBookNow
         <div className="grid grid-cols-2 sm:grid-cols-3 gap-3 p-4 rounded-2xl bg-[#140124] border border-[#450F73] mb-6">
           <div>
             <span className="text-[10px] font-mono text-[#9E88BD] uppercase block">Price</span>
-            <span className="text-xl sm:text-2xl font-mono font-extrabold text-[#B8F500]">
-              ₹{service.price}
-            </span>
-            <span className="text-[10px] text-[#D4C3EC] block">
-              {service.pricingType === 'one_time_lifetime' ? 'One-time Lifetime' : (service.pricingNote || 'Per booking')}
-            </span>
+            {hasCreatorProfile ? (
+              <>
+                <span className="text-xl sm:text-2xl font-mono font-extrabold text-[#B8F500]">
+                  ₹{service.price}
+                </span>
+                <span className="text-[10px] text-[#D4C3EC] block">
+                  {service.pricingType === 'one_time_lifetime' ? 'One-time Lifetime' : (service.pricingNote || 'Per booking')}
+                </span>
+              </>
+            ) : (
+              <>
+                <span className="inline-flex items-center gap-1 text-sm font-mono font-bold text-[#B8F500] mt-1">
+                  <Lock className="w-3.5 h-3.5" /> Locked
+                </span>
+                <span className="text-[10px] text-[#D4C3EC] block">
+                  Create profile to view
+                </span>
+              </>
+            )}
           </div>
 
           <div>
@@ -65,7 +78,7 @@ export default function ServiceDetailModal({ service, isOpen, onClose, onBookNow
         </div>
 
         {/* Lifetime Notice Alert if SMM */}
-        {service.serviceId === 'social-media-manager' && (
+        {service.serviceId === 'social-media-manager' && hasCreatorProfile && (
           <div className="mb-6 p-4 rounded-xl bg-[#260542] border-2 border-[#B8F500]/50 flex items-start gap-3">
             <Sparkles className="w-5 h-5 text-[#B8F500] shrink-0 mt-0.5" />
             <div className="text-xs text-[#D4C3EC] leading-relaxed">
@@ -129,19 +142,33 @@ export default function ServiceDetailModal({ service, isOpen, onClose, onBookNow
         {/* CTA Footer */}
         <div className="mt-8 pt-4 border-t border-[#450F73] flex flex-col sm:flex-row items-center justify-between gap-4">
           <div className="text-center sm:text-left">
-            <span className="text-[10px] font-mono text-[#9E88BD] uppercase block">Ready to order?</span>
-            <span className="text-lg font-mono font-bold text-[#B8F500]">₹{service.price}</span>
-            <span className="text-xs text-[#D4C3EC] ml-2">No hidden platform fees</span>
+            <span className="text-[10px] font-mono text-[#9E88BD] uppercase block">
+              {hasCreatorProfile ? 'Ready to order?' : 'Creator Profile Required'}
+            </span>
+            {hasCreatorProfile ? (
+              <>
+                <span className="text-lg font-mono font-bold text-[#B8F500]">₹{service.price}</span>
+                <span className="text-xs text-[#D4C3EC] ml-2">No hidden platform fees</span>
+              </>
+            ) : (
+              <span className="text-xs font-mono font-bold text-[#B8F500]">
+                Create your free profile to unlock pricing
+              </span>
+            )}
           </div>
 
           <button
             onClick={() => {
               onClose();
-              onBookNow(service);
+              if (hasCreatorProfile) {
+                onBookNow(service);
+              } else if (onOpenAuth) {
+                onOpenAuth();
+              }
             }}
             className="w-full sm:w-auto btn-primary py-3 px-6 text-sm font-bold flex items-center justify-center gap-2 shadow-lg"
           >
-            <span>Book This Service Now</span>
+            <span>{hasCreatorProfile ? 'Book This Service Now' : 'Create Profile & Unlock'}</span>
             <ArrowRight className="w-4 h-4" />
           </button>
         </div>
