@@ -31,12 +31,12 @@ export default function Footer({ onStartJourney }) {
           {/* Links Col 1: Services */}
           <div className="md:col-span-2 space-y-2.5">
             <div className="font-mono text-xs font-bold text-white uppercase tracking-wider">Services</div>
-            <div><a href="#services" className="hover:text-[#B8F500] transition-colors">Reel Editing (₹500)</a></div>
-            <div><a href="#services" className="hover:text-[#B8F500] transition-colors">Social Media Manager (₹999)</a></div>
-            <div><a href="#services" className="hover:text-[#B8F500] transition-colors">SEO & Discoverability (₹799)</a></div>
-            <div><a href="#services" className="hover:text-[#B8F500] transition-colors">Marketing & Promotion (₹1,499)</a></div>
-            <div><a href="#services" className="hover:text-[#B8F500] transition-colors">Content Scripting (₹699)</a></div>
-            <div><a href="#services" className="hover:text-[#B8F500] transition-colors">Videographer Crew (₹3,499)</a></div>
+            <div><a href="#services" className="hover:text-[#B8F500] transition-colors">Reel Editing</a></div>
+            <div><a href="#services" className="hover:text-[#B8F500] transition-colors">Social Media Manager</a></div>
+            <div><a href="#services" className="hover:text-[#B8F500] transition-colors">SEO & Discoverability</a></div>
+            <div><a href="#services" className="hover:text-[#B8F500] transition-colors">Marketing & Promotion</a></div>
+            <div><a href="#services" className="hover:text-[#B8F500] transition-colors">Content Scripting</a></div>
+            <div><a href="#services" className="hover:text-[#B8F500] transition-colors">Videographer Crew</a></div>
           </div>
 
           {/* Links Col 2: Marketplace */}

@@ -52,7 +52,8 @@ export default function AuthModal({ isOpen, onClose, onAuthSuccess, onSwitchTest
       const res = await sendGmailOtpAPI({
         email: email.trim(),
         name: name.trim() || email.split('@')[0],
-        role: 'Creator'
+        role: 'Creator',
+        mode
       });
       if (res && res.success) {
         setStep('otp');
@@ -60,6 +61,11 @@ export default function AuthModal({ isOpen, onClose, onAuthSuccess, onSwitchTest
         setDevOtpHint(res.devOtp || '');
         showToast(res.sentViaSmtp ? `6-digit OTP sent to ${email}` : '6-digit OTP generated (see preview)');
       } else {
+        if (res?.code === 'ACCOUNT_NOT_FOUND') {
+          setMode('register');
+        } else if (res?.code === 'ACCOUNT_EXISTS') {
+          setMode('login');
+        }
         showToast(res?.message || 'Could not send OTP');
       }
     } catch {
@@ -88,7 +94,8 @@ export default function AuthModal({ isOpen, onClose, onAuthSuccess, onSwitchTest
         handle: handle ? (handle.startsWith('@') ? handle : `@${handle}`) : `@${(name || email.split('@')[0]).toLowerCase().replace(/\s+/g, '')}`,
         channelUrl,
         goals,
-        role: 'Creator'
+        role: 'Creator',
+        mode
       });
 
       if (res && res.success) {
@@ -113,13 +120,13 @@ export default function AuthModal({ isOpen, onClose, onAuthSuccess, onSwitchTest
       >
         <button
           onClick={handleClose}
-          className="absolute top-4 right-4 sm:top-6 sm:right-6 w-9 h-9 rounded-full bg-[#140124] border border-[#450F73] text-[#D4C3EC] hover:text-[#B8F500] flex items-center justify-center transition-colors"
+          className="absolute top-3 right-3 sm:top-5 sm:right-5 z-10 w-8 h-8 sm:w-9 sm:h-9 rounded-full bg-[#140124] border border-[#450F73] text-[#D4C3EC] hover:text-[#B8F500] flex items-center justify-center transition-colors"
         >
-          <X className="w-5 h-5" />
+          <X className="w-4 h-4 sm:w-5 sm:h-5" />
         </button>
 
         {/* Tab Toggle: Sign In / Register */}
-        <div className="flex p-1 rounded-2xl bg-[#140124] border border-[#450F73] mb-5 max-w-xs mx-auto">
+        <div className="flex p-1 rounded-2xl bg-[#140124] border border-[#450F73] mt-7 sm:mt-1 mb-5 max-w-xs mx-auto">
           <button
             type="button"
             onClick={() => { setMode('login'); resetModalState(); }}

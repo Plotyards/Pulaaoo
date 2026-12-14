@@ -27,9 +27,21 @@ const resolveRoleFromEmailOrInput = (email) => {
   return { roleType: 'creator', adminRole: null };
 };
 
+const findExistingCreatorByEmail = async (cleanEmail) => {
+  if (isMongoConnected()) {
+    try {
+      const existing = await Creator.findOne({ email: cleanEmail }).lean();
+      if (existing) return existing;
+    } catch (err) {
+      console.warn('Mongo findExistingCreatorByEmail fallback:', err.message);
+    }
+  }
+  return memoryStore.creators.find((c) => c.email.toLowerCase() === cleanEmail) || null;
+};
+
 export const sendGmailOtp = async (req, res) => {
   try {
-    const { email, name, role } = req.body;
+    const { email, name, role, mode } = req.body;
     if (!email || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim())) {
       return res.status(400).json({ success: false, message: 'Please enter a valid Gmail address' });
     }
@@ -41,6 +53,24 @@ export const sendGmailOtp = async (req, res) => {
         success: false,
         message: 'This staff account has been disabled by Super Admin.'
       });
+    }
+
+    if (roleType === 'creator') {
+      const existingCreator = await findExistingCreatorByEmail(cleanEmail);
+      if (mode === 'login' && !existingCreator) {
+        return res.status(404).json({
+          success: false,
+          code: 'ACCOUNT_NOT_FOUND',
+          message: 'No account found for this email. Please register first.'
+        });
+      }
+      if (mode === 'register' && existingCreator) {
+        return res.status(409).json({
+          success: false,
+          code: 'ACCOUNT_EXISTS',
+          message: 'Account already exists! Please sign in instead.'
+        });
+      }
     }
     const otp = String(Math.floor(100000 + Math.random() * 900000));
     const displayName = (staffAccount?.name || name || cleanEmail.split('@')[0]).trim();
@@ -82,7 +112,7 @@ export const sendGmailOtp = async (req, res) => {
 
 export const verifyGmailOtp = async (req, res) => {
   try {
-    const { email, otp, name, phone, city, category, handle, channelUrl, goals, role } = req.body;
+    const { email, otp, name, phone, city, category, handle, channelUrl, goals, role, mode } = req.body;
     if (!email || !otp) {
       return res.status(400).json({ success: false, message: 'Email and 6-digit OTP are required' });
     }
@@ -152,6 +182,9 @@ export const verifyGmailOtp = async (req, res) => {
           await existing.save();
           return res.json({ success: true, roleType: 'creator', message: 'Gmail OTP verified! Welcome back.', data: existing });
         }
+        if (mode === 'login') {
+          return res.status(404).json({ success: false, message: 'No account found for this email. Please register first.' });
+        }
         const created = new Creator(creatorData);
         await created.save();
         return res.status(201).json({ success: true, roleType: 'creator', message: 'Gmail OTP verified! Account created.', data: created });
@@ -163,6 +196,9 @@ export const verifyGmailOtp = async (req, res) => {
     let existingMem = memoryStore.creators.find(c => c.email.toLowerCase() === cleanEmail);
     if (existingMem) {
       return res.json({ success: true, roleType: 'creator', message: 'Gmail OTP verified! Welcome back.', data: existingMem });
+    }
+    if (mode === 'login') {
+      return res.status(404).json({ success: false, message: 'No account found for this email. Please register first.' });
     }
 
     creatorData._id = `creator-${Date.now()}`;
