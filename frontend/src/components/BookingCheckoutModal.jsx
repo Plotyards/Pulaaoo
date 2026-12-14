@@ -4,6 +4,7 @@ import {
   CreditCard, ShieldCheck, Sparkles, Receipt, FileText 
 } from 'lucide-react';
 import { createOrderAPI, validateCouponAPI } from '../services/api';
+import { openRazorpayCheckout } from '../utils/razorpay';
 
 export default function BookingCheckoutModal({ 
   isOpen, 
@@ -30,6 +31,9 @@ export default function BookingCheckoutModal({
   const [socialLink, setSocialLink] = useState('');
   const [instructions, setInstructions] = useState('');
   const [targetAudience, setTargetAudience] = useState('');
+  const [deliveryTiming, setDeliveryTiming] = useState('24h'); // '24h' (₹500) | '12h' (₹600)
+  const [shootLocation, setShootLocation] = useState('New Delhi');
+  const [shootDate, setShootDate] = useState('');
 
   // Addons & Pricing
   const [expressDelivery, setExpressDelivery] = useState(false);
@@ -46,9 +50,16 @@ export default function BookingCheckoutModal({
 
   useEffect(() => {
     if (selectedService) {
-      setServiceId(selectedService.serviceId || 'reel-editing');
+      setServiceId(selectedService.serviceId || selectedService.service || 'reel-editing');
       setServiceTitle(selectedService.title || 'Reel Editing');
       setBasePrice(selectedService.price ?? 500);
+      if (selectedService.deliveryTiming) setDeliveryTiming(selectedService.deliveryTiming);
+      if (selectedService.footageUrl !== undefined) setFootageUrl(selectedService.footageUrl);
+      if (selectedService.shootLocation) setShootLocation(selectedService.shootLocation);
+      if (selectedService.shootDate) setShootDate(selectedService.shootDate);
+      if (selectedService.instructions) setInstructions(selectedService.instructions);
+      if (selectedService.goal) setGoal(selectedService.goal);
+      if (selectedService.initialStep) setStep(selectedService.initialStep);
     }
     if (creator) {
       setCreatorName(creator.name || '');
@@ -61,9 +72,23 @@ export default function BookingCheckoutModal({
 
   if (!isOpen) return null;
 
+  const isReelEditing = serviceId === 'reel-editing';
+  const isVideographer = serviceId === 'videographer';
+  const isFreeSmm = serviceId === 'free-social-media-manager' || serviceId === 'social-media-manager' || selectedService?.isFree;
+
   // Price Calculation
-  const addonTotal = (expressDelivery ? 200 : 0) + (fourKRender ? 100 : 0);
-  const totalAmount = Math.max(0, basePrice + addonTotal - discountAmount);
+  const effectiveBasePrice = isFreeSmm
+    ? 0
+    : isReelEditing
+      ? (deliveryTiming === '12h' ? 600 : 500)
+      : isVideographer
+        ? 3000
+        : basePrice;
+
+  const addonTotal = (isReelEditing || isVideographer || isFreeSmm)
+    ? 0
+    : ((expressDelivery ? 200 : 0) + (fourKRender ? 100 : 0));
+  const totalAmount = isFreeSmm ? 0 : Math.max(0, effectiveBasePrice + addonTotal - discountAmount);
 
   const handleApplyCoupon = async () => {
     if (!couponCode.trim()) return;
@@ -91,6 +116,24 @@ export default function BookingCheckoutModal({
   const handleConfirmPayment = async () => {
     setIsProcessing(true);
     try {
+      let paymentDetails = {};
+      if (!isFreeSmm && totalAmount > 0) {
+        paymentDetails = await openRazorpayCheckout({
+          amount: totalAmount,
+          description: `${serviceTitle} — PULAA∞`,
+          prefill: {
+            name: creatorName,
+            email: creatorEmail,
+            contact: creatorPhone
+          },
+          notes: {
+            serviceId,
+            serviceTitle,
+            creatorEmail
+          }
+        });
+      }
+
       const orderPayload = {
         creatorId: creator?._id || `guest-${Date.now()}`,
         creatorName,
@@ -100,28 +143,31 @@ export default function BookingCheckoutModal({
         serviceId,
         serviceTitle,
         pricing: {
-          baseAmount: basePrice,
-          discountAmount,
+          baseAmount: effectiveBasePrice,
+          discountAmount: isFreeSmm ? 0 : discountAmount,
           taxAmount: 0,
           totalAmount,
           currency: 'INR',
-          isLifetime: serviceId === 'social-media-manager',
-          paymentMethod: `${paymentMethod} (${paymentMethod === 'UPI' ? upiApp.toUpperCase() : 'Instant'})`,
+          isLifetime: isFreeSmm,
+          paymentMethod: isFreeSmm ? 'FREE (₹0)' : `Razorpay (${paymentMethod})`,
           paymentStatus: 'paid',
-          transactionId: `TXN-${Math.floor(10000000 + Math.random() * 90000000)}`,
+          transactionId: paymentDetails.razorpayPaymentId || (isFreeSmm ? `FREE-${Date.now().toString().slice(-6)}` : ''),
+          razorpayOrderId: paymentDetails.razorpayOrderId || '',
+          razorpayPaymentId: paymentDetails.razorpayPaymentId || '',
+          razorpaySignature: paymentDetails.razorpaySignature || '',
           couponCode: couponApplied ? couponCode : ''
         },
         brief: {
-          goal,
+          goal: goal || (isFreeSmm ? `Free SMM Growth Support (Scripting, Searching & Collaboration)` : isVideographer ? `1-Day Videographer Shoot in ${shootLocation}, Delhi NCR` : `Reel Edit (${deliveryTiming === '12h' ? '12 hrs' : '24 hrs'} delivery)`),
           footageUrl,
           socialLink,
           instructions,
-          targetAudience
+          targetAudience,
+          deliveryTiming: isReelEditing ? deliveryTiming : '',
+          shootLocation: isVideographer ? `${shootLocation}, Delhi NCR` : '',
+          shootDate: isVideographer ? shootDate : ''
         }
       };
-
-      // Simulated network payment delay (600ms)
-      await new Promise(r => setTimeout(r, 600));
 
       const res = await createOrderAPI(orderPayload);
       if (res && res.success) {
@@ -133,7 +179,7 @@ export default function BookingCheckoutModal({
         showToast(res?.message || 'Failed to place order');
       }
     } catch (err) {
-      showToast('Payment processing error');
+      showToast(err?.message === 'Payment cancelled' ? 'Payment cancelled' : (err?.message || 'Payment processing error'));
     } finally {
       setIsProcessing(false);
     }
@@ -261,23 +307,106 @@ export default function BookingCheckoutModal({
               </div>
             </div>
 
+            {/* Reel Editing: Delivery Timing & Drive Link */}
+            {isReelEditing && (
+              <div className="p-4 rounded-2xl bg-[#140124] border border-[#B8F500]/40 space-y-3">
+                <div className="flex items-center justify-between">
+                  <span className="text-xs font-mono font-bold text-[#B8F500] uppercase">
+                    Select Reel Delivery Timing (Up to 1 Min Reel)
+                  </span>
+                  <span className="text-xs font-mono font-bold text-white">₹{effectiveBasePrice}</span>
+                </div>
+                <div className="grid grid-cols-2 gap-3">
+                  <button
+                    type="button"
+                    onClick={() => setDeliveryTiming('24h')}
+                    className={`p-3 rounded-xl border text-left transition-all ${
+                      deliveryTiming === '24h'
+                        ? 'bg-[#B8F500]/15 border-[#B8F500] text-white'
+                        : 'bg-[#1D0233] border-[#450F73] text-[#D4C3EC]'
+                    }`}
+                  >
+                    <div className="font-mono font-bold text-sm text-[#B8F500]">24 Hours — ₹500</div>
+                    <div className="text-[11px] text-[#9E88BD] mt-0.5">Standard 1-day turnaround</div>
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setDeliveryTiming('12h')}
+                    className={`p-3 rounded-xl border text-left transition-all ${
+                      deliveryTiming === '12h'
+                        ? 'bg-[#B8F500]/15 border-[#B8F500] text-white'
+                        : 'bg-[#1D0233] border-[#450F73] text-[#D4C3EC]'
+                    }`}
+                  >
+                    <div className="font-mono font-bold text-sm text-[#B8F500]">12 Hours — ₹600</div>
+                    <div className="text-[11px] text-[#9E88BD] mt-0.5">Express priority edit</div>
+                  </button>
+                </div>
+              </div>
+            )}
+
+            {/* Videographer: Delhi NCR Only + Shoot Date */}
+            {isVideographer && (
+              <div className="p-4 rounded-2xl bg-[#140124] border border-[#B8F500]/40 space-y-3">
+                <div className="flex items-center justify-between">
+                  <span className="text-xs font-mono font-bold text-[#B8F500] uppercase">
+                    Delhi NCR 1-Day Shoot (₹3,000 / Day)
+                  </span>
+                  <span className="text-[10px] font-mono px-2 py-0.5 rounded-full bg-[#B8F500]/15 text-[#B8F500]">
+                    DELHI NCR ONLY
+                  </span>
+                </div>
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                  <div>
+                    <label className="text-[11px] font-mono text-[#D4C3EC] block mb-1">Delhi NCR Location</label>
+                    <select
+                      value={shootLocation}
+                      onChange={(e) => setShootLocation(e.target.value)}
+                      className="w-full bg-[#1D0233] border border-[#450F73] focus:border-[#B8F500] rounded-xl px-3 py-2 text-sm text-white outline-none"
+                    >
+                      <option value="New Delhi">New Delhi</option>
+                      <option value="Gurugram">Gurugram</option>
+                      <option value="Noida">Noida</option>
+                      <option value="Faridabad">Faridabad</option>
+                      <option value="Ghaziabad">Ghaziabad</option>
+                    </select>
+                  </div>
+                  <div>
+                    <label className="text-[11px] font-mono text-[#D4C3EC] block mb-1">Preferred Shoot Date</label>
+                    <input
+                      type="date"
+                      value={shootDate}
+                      onChange={(e) => setShootDate(e.target.value)}
+                      className="w-full bg-[#1D0233] border border-[#450F73] focus:border-[#B8F500] rounded-xl px-3 py-2 text-sm text-white outline-none"
+                    />
+                  </div>
+                </div>
+                <p className="text-[11px] text-[#9E88BD]">
+                  Currently our videographer team is available only in Delhi NCR.
+                </p>
+              </div>
+            )}
+
             {/* Footage or Assets Link Input */}
-            <div>
-              <label className="text-[11px] font-mono text-[#D4C3EC] block mb-1 flex items-center justify-between">
-                <span>Raw Footage or Assets Link (Drive / Dropbox / WeTransfer)</span>
-                <span className="text-[10px] text-[#B8F500]">Recommended</span>
-              </label>
-              <input
-                type="url"
-                value={footageUrl}
-                onChange={(e) => setFootageUrl(e.target.value)}
-                placeholder="https://drive.google.com/drive/folders/..."
-                className="w-full bg-[#140124] border border-[#450F73] focus:border-[#B8F500] rounded-xl px-3.5 py-2 text-sm text-white placeholder-[#9E88BD] outline-none"
-              />
-              <span className="text-[10px] text-[#9E88BD] block mt-1">
-                Tip: Set Google Drive link permission to "Anyone with the link can view".
-              </span>
-            </div>
+            {!isFreeSmm && (
+              <div>
+                <label className="text-[11px] font-mono text-[#D4C3EC] block mb-1 flex items-center justify-between">
+                  <span>{isReelEditing ? 'Google Drive Link (Raw Footage)' : 'Raw Footage or Assets Link (Drive / Dropbox)'}</span>
+                  <span className="text-[10px] text-[#B8F500]">{isReelEditing ? 'Required for Reel Edit' : 'Recommended'}</span>
+                </label>
+                <input
+                  type="url"
+                  required={isReelEditing}
+                  value={footageUrl}
+                  onChange={(e) => setFootageUrl(e.target.value)}
+                  placeholder="https://drive.google.com/drive/folders/..."
+                  className="w-full bg-[#140124] border border-[#450F73] focus:border-[#B8F500] rounded-xl px-3.5 py-2 text-sm text-white placeholder-[#9E88BD] outline-none"
+                />
+                <span className="text-[10px] text-[#9E88BD] block mt-1">
+                  Tip: Set Google Drive link permission to "Anyone with the link can view".
+                </span>
+              </div>
+            )}
 
             {/* Video Concept / Goal */}
             <div>
@@ -321,11 +450,18 @@ export default function BookingCheckoutModal({
             {/* Price Breakdown Card */}
             <div className="p-4 rounded-2xl bg-[#140124] border border-[#450F73] space-y-3">
               <div className="flex items-center justify-between text-sm">
-                <span className="text-[#D4C3EC]">{serviceTitle}</span>
-                <span className="font-mono font-bold text-white">₹{basePrice}</span>
+                <span className="text-[#D4C3EC]">
+                  {serviceTitle}
+                  {isReelEditing && ` (${deliveryTiming === '12h' ? '12 hrs Express' : '24 hrs Standard'})`}
+                  {isVideographer && ` (${shootLocation}, Delhi NCR)`}
+                </span>
+                <span className="font-mono font-bold text-white">
+                  {isFreeSmm ? 'FREE (₹0)' : `₹${effectiveBasePrice}`}
+                </span>
               </div>
 
-              {/* Optional Addons */}
+              {/* Optional Addons (only for non-reel, non-videographer, paid services) */}
+              {!isReelEditing && !isVideographer && !isFreeSmm && (
               <div className="border-t border-[#450F73]/50 pt-3 space-y-2">
                 <span className="text-[10px] font-mono text-[#9E88BD] uppercase block font-semibold">
                   Optional Add-Ons:
@@ -356,8 +492,10 @@ export default function BookingCheckoutModal({
                   <span className="font-mono text-[#B8F500] font-semibold">+₹100</span>
                 </label>
               </div>
+              )}
 
               {/* Coupon Field */}
+              {!isFreeSmm && (
               <div className="border-t border-[#450F73]/50 pt-3">
                 <div className="flex gap-2">
                   <input
@@ -382,66 +520,34 @@ export default function BookingCheckoutModal({
                   </div>
                 )}
               </div>
+              )}
 
               {/* Total Row */}
               <div className="border-t border-[#450F73] pt-3 flex items-baseline justify-between">
                 <div>
                   <span className="text-xs font-mono uppercase text-[#9E88BD] block">Total Amount Due</span>
-                  <span className="text-[10px] text-[#D4C3EC]">All taxes included</span>
+                  <span className="text-[10px] text-[#D4C3EC]">{isFreeSmm ? 'Zero cost • 100% Free for Creators' : 'All taxes included'}</span>
                 </div>
-                <span className="text-3xl font-mono font-extrabold text-[#B8F500]">₹{totalAmount}</span>
+                <span className="text-3xl font-mono font-extrabold text-[#B8F500]">
+                  {isFreeSmm ? 'FREE (₹0)' : `₹${totalAmount}`}
+                </span>
               </div>
             </div>
 
-            {/* Payment Method Selector */}
-            <div>
-              <span className="text-[11px] font-mono text-[#D4C3EC] uppercase block mb-2 font-bold">
-                Select Secure Payment Method (India)
-              </span>
-              <div className="grid grid-cols-3 gap-2">
-                {[
-                  { id: 'UPI', label: 'UPI (Fast)' },
-                  { id: 'CARD', label: 'Debit / Credit' },
-                  { id: 'NETBANKING', label: 'Net Banking' }
-                ].map((m) => (
-                  <button
-                    key={m.id}
-                    type="button"
-                    onClick={() => setPaymentMethod(m.id)}
-                    className={`py-2 px-3 rounded-xl text-xs font-mono font-bold border transition-all ${
-                      paymentMethod === m.id
-                        ? 'bg-[#B8F500] text-[#140124] border-[#B8F500]'
-                        : 'bg-[#140124] text-[#D4C3EC] border-[#450F73]'
-                    }`}
-                  >
-                    {m.label}
-                  </button>
-                ))}
+            {/* Razorpay Live Checkout Info (hidden for ₹0 Free SMM) */}
+            {!isFreeSmm && (
+            <div className="p-3.5 rounded-2xl bg-[#140124] border border-[#450F73] flex items-center justify-between gap-3">
+              <div>
+                <span className="text-[11px] font-mono text-[#B8F500] uppercase block font-bold">
+                  Secured by Razorpay Live Checkout
+                </span>
+                <span className="text-[11px] text-[#D4C3EC]">
+                  Pay via UPI (GPay, PhonePe, Paytm), Debit/Credit Card, or NetBanking
+                </span>
               </div>
-
-              {/* UPI Options */}
-              {paymentMethod === 'UPI' && (
-                <div className="mt-3 p-3 rounded-xl bg-[#140124] border border-[#450F73] flex items-center justify-around gap-2">
-                  {[
-                    { id: 'gpay', label: 'Google Pay' },
-                    { id: 'phonepe', label: 'PhonePe' },
-                    { id: 'paytm', label: 'Paytm' },
-                    { id: 'bhim', label: 'BHIM UPI' }
-                  ].map((app) => (
-                    <button
-                      key={app.id}
-                      type="button"
-                      onClick={() => setUpiApp(app.id)}
-                      className={`text-[11px] font-bold px-2.5 py-1 rounded-lg transition-all ${
-                        upiApp === app.id ? 'bg-[#5E189B] text-[#B8F500]' : 'text-[#9E88BD]'
-                      }`}
-                    >
-                      {app.label}
-                    </button>
-                  ))}
-                </div>
-              )}
+              <ShieldCheck className="w-5 h-5 text-[#B8F500] shrink-0" />
             </div>
+            )}
 
             {/* Action Buttons */}
             <div className="flex items-center gap-3 pt-2">
@@ -461,11 +567,11 @@ export default function BookingCheckoutModal({
                 className="flex-1 btn-primary py-3 font-bold text-sm shadow-xl flex items-center justify-center gap-2"
               >
                 {isProcessing ? (
-                  <span>Processing ₹{totalAmount}...</span>
+                  <span>{isFreeSmm ? 'Assigning Free Manager...' : `Processing ₹${totalAmount}...`}</span>
                 ) : (
                   <>
                     <ShieldCheck className="w-4 h-4" />
-                    <span>Pay ₹{totalAmount} & Confirm Booking</span>
+                    <span>{isFreeSmm ? 'Confirm Free Social Media Manager (₹0)' : `Pay ₹${totalAmount} & Confirm Booking`}</span>
                   </>
                 )}
               </button>

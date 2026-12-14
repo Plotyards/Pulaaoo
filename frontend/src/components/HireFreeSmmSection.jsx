@@ -117,10 +117,10 @@ export default function HireFreeSmmSection({ hasCreatorProfile, onHireFreeSmm, o
               {/* Included Free Deliverables */}
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-2">
                 {[
-                  { icon: Calendar, text: 'Custom 30-Day Content Roadmap' },
-                  { icon: Sparkles, text: 'Weekly Viral Hook & Trend Alerts' },
-                  { icon: TrendingUp, text: '360° Channel & Bio Audit' },
-                  { icon: MessageSquare, text: 'Direct WhatsApp / Creator Pod Sync' }
+                  { icon: Sparkles, text: 'Scripting — Viral Hooks & Reel Scripts (Free)' },
+                  { icon: Calendar, text: 'Searching — Trending Topics & Audio Research (Free)' },
+                  { icon: MessageSquare, text: 'Collaboration — Brand & Creator Collabs (Free)' },
+                  { icon: TrendingUp, text: '1-on-1 Growth Support & Strategy (Free)' }
                 ].map((item, idx) => (
                   <div key={idx} className="flex items-center gap-2.5 p-3 rounded-xl bg-[#140124]/80 border border-[#450F73] text-xs text-[#D4C3EC]">
                     <item.icon className="w-4 h-4 text-[#B8F500] shrink-0" />

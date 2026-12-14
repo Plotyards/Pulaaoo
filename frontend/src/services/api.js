@@ -3,7 +3,7 @@
  * Handles communication with Express / MongoDB Backend with robust fallbacks
  */
 
-const API_BASE = '/api';
+const API_BASE = import.meta.env.VITE_API_URL || '/api';
 
 const buildActorHeaders = (actor = {}) => {
   const headers = { 'Content-Type': 'application/json' };
@@ -441,5 +441,89 @@ export const deleteStaffAccountAPI = async (id, actor = {}) => {
     return await res.json();
   } catch (err) {
     return { success: false, message: err.message };
+  }
+};
+
+// Working with Pulaaoo — Editor Portal APIs
+export const registerEditorAPI = async (payload) => {
+  try {
+    const res = await fetch(`${API_BASE}/editors/register`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(payload)
+    });
+    return await res.json();
+  } catch (err) {
+    return { success: false, message: err.message };
+  }
+};
+
+export const fetchEditorProfileAPI = async (email) => {
+  try {
+    const res = await fetch(`${API_BASE}/editors/profile?email=${encodeURIComponent(email)}`);
+    return await res.json();
+  } catch (err) {
+    return { success: false, message: err.message };
+  }
+};
+
+export const fetchEditorWorkPoolAPI = async () => {
+  try {
+    const res = await fetch(`${API_BASE}/editors/work-pool`);
+    return await res.json();
+  } catch (err) {
+    return { success: false, data: [], message: err.message };
+  }
+};
+
+export const claimOrderAsEditorAPI = async (orderId, editor) => {
+  try {
+    const res = await fetch(`${API_BASE}/editors/claim-order/${encodeURIComponent(orderId)}`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ editorName: editor.name, editorEmail: editor.email })
+    });
+    return await res.json();
+  } catch (err) {
+    return { success: false, message: err.message };
+  }
+};
+
+export const deliverOrderAsEditorAPI = async (orderId, payload) => {
+  try {
+    const res = await fetch(`${API_BASE}/editors/deliver-order/${encodeURIComponent(orderId)}`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(payload)
+    });
+    return await res.json();
+  } catch (err) {
+    return { success: false, message: err.message };
+  }
+};
+
+export const createRazorpayOrderAPI = async ({ amount, currency = 'INR', receipt, notes = {} }) => {
+  try {
+    const res = await fetch(`${API_BASE}/payments/create-order`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ amount, currency, receipt, notes })
+    });
+    return await res.json();
+  } catch (err) {
+    return { success: false, message: err.message };
+  }
+};
+
+export const verifyRazorpayPaymentAPI = async (payload) => {
+  try {
+    const res = await fetch(`${API_BASE}/payments/verify`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(payload)
+    });
+    return await res.json();
+  } catch (err) {
+    return { success: false, verified: false, message: err.message };
   }
 };

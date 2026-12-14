@@ -16,25 +16,47 @@ import orderRoutes from './routes/orderRoutes.js';
 import creatorRoutes from './routes/creatorRoutes.js';
 import aiRoutes from './routes/aiRoutes.js';
 import adminRoutes from './routes/adminRoutes.js';
+import editorRoutes from './routes/editorRoutes.js';
+import paymentRoutes from './routes/paymentRoutes.js';
 import { memoryStore } from './store/memoryStore.js';
 import { securityHeaders, createRateLimiter } from './middleware/production.js';
 import { cacheMiddleware, invalidateCachePrefix } from './utils/cache.js';
 
-dotenv.config();
-
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 
+dotenv.config({ path: path.join(__dirname, '.env') });
+
 const app = express();
+app.set('trust proxy', 1);
 const PORT = process.env.PORT || 5000;
 
 // Connect to MongoDB
 connectDB();
 
+// CORS origins from env + local dev defaults
+const allowedOrigins = new Set(
+  [
+    ...(process.env.CORS_ORIGIN || '').split(','),
+    process.env.CLIENT_URL || '',
+    'http://localhost:5173',
+    'http://127.0.0.1:5173',
+    'http://localhost:5000',
+    'http://localhost:3000'
+  ]
+    .map((o) => o.trim())
+    .filter(Boolean)
+);
+
 // Middlewares
 app.use(securityHeaders);
 app.use(cors({
-  origin: ['http://localhost:5173', 'http://127.0.0.1:5173', 'http://localhost:3000'],
+  origin: (origin, callback) => {
+    if (!origin || allowedOrigins.has(origin) || origin.endsWith('.vercel.app')) {
+      return callback(null, true);
+    }
+    return callback(null, false);
+  },
   credentials: true
 }));
 app.use(express.json({ limit: '1mb' }));
@@ -58,6 +80,7 @@ app.get('/api/health', (req, res) => {
 // Rate limiters for sensitive endpoints
 const otpLimiter = createRateLimiter({ windowMs: 60000, max: 15, message: 'Too many OTP requests. Please wait a minute.' });
 const aiLimiter = createRateLimiter({ windowMs: 60000, max: 90, message: 'Too many AI requests. Please slow down.' });
+const paymentLimiter = createRateLimiter({ windowMs: 60000, max: 30, message: 'Too many payment requests. Please wait a minute.' });
 
 // Mount API Routes (with 30s TTL cache on read-heavy public catalog endpoints)
 app.use('/api/services', (req, res, next) => {
@@ -74,6 +97,8 @@ app.use('/api/talents', cacheMiddleware(30000), talentRoutes);
 app.use('/api/calculator', calculatorRoutes);
 app.use('/api/case-studies', cacheMiddleware(30000), caseStudyRoutes);
 app.use('/api/admin', adminRoutes);
+app.use('/api/editors', editorRoutes);
+app.use('/api/payments', paymentLimiter, paymentRoutes);
 
 // Coupon verification
 app.post('/api/coupons/validate', (req, res) => {

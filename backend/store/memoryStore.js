@@ -6,75 +6,69 @@ export const initialServices = [
     _id: 'srv-1',
     serviceId: 'reel-editing',
     title: 'Reel Editing',
-    tagline: 'Raw footage to high-retention viral cut',
-    description: 'Edit creator-uploaded footage into a ready-to-publish short video with dynamic kinetic captions, sound design, hook retention pacing, and color grading.',
+    tagline: 'Raw footage to high-retention viral cut (Up to 1 min)',
+    description: 'Share your Drive link and get a ready-to-publish vertical reel (up to 1 min) with dynamic kinetic captions, sound design, hook retention pacing, and color grading.',
     category: 'video',
     price: 500,
     pricingType: 'per_unit',
-    pricingNote: '₹500 per reel (Launch Offer)',
-    turnaround: '24-48 Hours',
+    pricingNote: '₹500 (24 hrs) • ₹600 (12 hrs Express) per reel up to 1 min',
+    turnaround: '12 hrs or 24 hrs',
     revisions: '2 Free Revisions included',
     deliverables: [
-      '1 High-retention vertical cut (9:16 format up to 60s)',
+      '1 High-retention vertical cut (9:16 format up to 1 min)',
       'Subtitles & kinetic animated text overlays',
       'Punchy sound effects & trending audio beat-syncing',
       'Color grade & crisp lighting correction',
-      'Final master delivered in 1080p/4K MP4'
+      'Choose delivery: 24 hrs (₹500) or 12 hrs Express (₹600)'
     ],
     inputsRequired: [
-      'Raw video footage (Drive, Dropbox, or WeTransfer link)',
-      'Video topic, main talking point, or script',
+      'Google Drive link to your raw footage',
+      'Delivery timing preference (24 hrs ₹500 or 12 hrs ₹600)',
       'Preferred tone/vibe & any audio references'
     ],
     faqs: [
       {
-        q: 'What is the raw footage limit for ₹500?',
-        a: 'Up to 5 minutes of raw footage per reel to craft a sharp 30-60s edit.'
+        q: 'What is the pricing for Reel Editing?',
+        a: 'Per reel up to 1 minute: ₹500 for 24-hour delivery, or ₹600 for 12-hour express delivery.'
       },
       {
         q: 'What if I need changes after delivery?',
         a: '2 rounds of minor revisions (text adjustments, music swaps, pacing) are 100% free.'
       }
     ],
-    badge: 'LAUNCH SPECIAL • ₹500 / REEL',
+    badge: '₹500 / REEL (UP TO 1 MIN)',
     isPopular: true,
     isActive: true
   },
   {
     _id: 'srv-2',
     serviceId: 'social-media-manager',
-    title: 'Social Media Manager (SMM)',
-    tagline: '360° Account Analysis & Growth Strategy',
-    description: 'Account analysis, content strategy and practical growth roadmap for your creator profile.',
+    title: 'Free Social Media Manager',
+    tagline: '100% Free Growth Partner — Scripting, Searching & Collaborations',
+    description: 'Hire a dedicated Social Media Manager for free to help you grow. Your manager handles scripting, trend/topic searching, and bringing brand & creator collaborations.',
     category: 'strategy',
-    price: 999,
-    pricingType: 'one_time_lifetime',
-    pricingNote: '₹999 One-Time Lifetime Access (Not a subscription!)',
-    turnaround: '3 Business Days',
-    revisions: '1 Strategic Clarification Round',
+    price: 0,
+    pricingType: 'free',
+    pricingNote: '₹0 (100% Free for Creators)',
+    turnaround: 'Instant Assignment',
+    revisions: 'Ongoing Growth Support',
     deliverables: [
-      'Comprehensive 360° Account & Content Audit',
-      'Custom 30-Day Content Pillar & Posting Schedule Roadmap',
-      'High-Converting Bio & Profile Aesthetics Blueprint',
-      'Handcrafted Library of 50+ Evergreen Viral Hooks & CTAs',
-      'Monetization & Inbound Brand Deal Readiness Checklist'
+      'Scripting — Viral reel scripts & curiosity hooks written for you',
+      'Searching — Daily trend, audio, topic & keyword searching',
+      'Collaboration — Finding and bringing brand & creator collaborations',
+      'Channel Growth Strategy & Bio Optimization'
     ],
     inputsRequired: [
       'Instagram and/or YouTube profile handles',
-      'Creator niche, primary audience demographics',
-      'Top 2-3 creator accounts you admire for inspiration'
+      'Creator niche & growth goals'
     ],
     faqs: [
       {
-        q: 'Is ₹999 a monthly subscription?',
-        a: 'NO. This is strictly a one-time purchase for lifetime access to your custom audit, strategy document, and growth roadmap.'
-      },
-      {
-        q: 'Does it include ongoing daily account posting?',
-        a: 'The ₹999 plan delivers your complete strategic roadmap and analysis. Ongoing daily posting management is available as an optional retainer add-on.'
+        q: 'Is the Social Media Manager really free?',
+        a: 'Yes! Hiring your Social Media Manager on Pulaaoo is 100% free (₹0). They help you with scripting, searching, and collaborations so you can grow.'
       }
     ],
-    badge: 'LIFETIME VALUE • ₹999 ONE-TIME',
+    badge: '100% FREE • GROWTH MANAGER',
     isPopular: true,
     isActive: true
   },
@@ -178,217 +172,51 @@ export const initialServices = [
   {
     _id: 'srv-6',
     serviceId: 'videographer',
-    title: 'Videographer & Studio Shoot',
-    tagline: 'Cinema-grade camera crew on-demand',
-    description: 'On-location or studio shoot booking with Sony FX3 cinema cameras, gaffer lighting, and wireless audio across 6+ Indian cities.',
+    title: 'Videographer (One Day Shoot)',
+    tagline: 'Full-day cinema-grade shoot in Delhi NCR',
+    description: 'Book a dedicated videographer for one full day at ₹3,000. Currently available in Delhi NCR (New Delhi, Gurugram, Noida, Faridabad, Ghaziabad).',
     category: 'production',
-    price: 3499,
-    pricingType: 'starting_at',
-    pricingNote: 'Starting at ₹3,499 (Half-Day Session)',
-    turnaround: 'Book 48h in advance',
+    price: 3000,
+    pricingType: 'per_unit',
+    pricingNote: '₹3,000 per day • Currently available in Delhi NCR',
+    turnaround: '1-Day Shoot (Delhi NCR)',
     revisions: 'Reschedule available up to 24h prior',
     deliverables: [
-      'Half-Day (4 Hours) On-Location or Studio Shoot Session',
-      'Professional Cinema DP (Director of Photography)',
-      'Sony FX3 / A7S III 4K 120fps Rig + Gaffer Lighting + Wireless Lav Audio',
+      'Full One-Day On-Location Shoot in Delhi NCR',
+      'Professional Videographer with 4K Camera & Gimbal',
+      'Wireless Lav Mic Audio & Portable Lighting Setup',
       'Raw footage organized and delivered via Drive within 24h'
     ],
     inputsRequired: [
-      'Shoot City (Mumbai, Delhi NCR, Bengaluru, Hyderabad, Pune, Chennai)',
-      'Location address or Studio requirement',
-      'Shoot concept and desired date'
+      'Delhi NCR Location (New Delhi, Gurugram, Noida, Faridabad, Ghaziabad)',
+      'Exact shoot address & preferred date',
+      'Shoot concept / number of reels to film'
     ],
     faqs: [
       {
-        q: 'Which cities are supported right now?',
-        a: 'Mumbai, Delhi NCR, Bengaluru, Hyderabad, Pune, and Chennai.'
+        q: 'Where is the videographer service available?',
+        a: 'Currently, our videographer service is available only in Delhi NCR (Delhi, Gurugram, Noida, Faridabad, and Ghaziabad).'
+      },
+      {
+        q: 'What is the cost for one day?',
+        a: 'One-day videographer booking is flat ₹3,000.'
       }
     ],
-    badge: 'CINEMA 4K CREW',
+    badge: 'DELHI NCR • ₹3,000 / DAY',
     isPopular: false,
     isActive: true
   }
 ];
 
-export const initialCreators = [
-  {
-    _id: 'creator-demo-1',
-    name: 'Aarav Sharma',
-    email: 'aarav@creator.in',
-    phone: '+91 98765 43210',
-    city: 'Bengaluru',
-    category: 'YouTuber',
-    handle: '@aaravcodes (YT: 84k)',
-    channelUrl: 'https://youtube.com/@aaravcodes',
-    goals: 'Scale short-form presence and outsource reel editing',
-    bio: 'Tech developer creating coding tutorials, AI productivity tips, and software career roadmaps.',
-    avatarUrl: ''
-  },
-  {
-    _id: 'creator-demo-2',
-    name: 'Pooja Verma',
-    email: 'pooja@lifestyle.in',
-    phone: '+91 98222 33445',
-    city: 'Mumbai',
-    category: 'Fashion & Lifestyle',
-    handle: '@pooja_aesthetic (IG: 120k)',
-    channelUrl: 'https://instagram.com/pooja_aesthetic',
-    goals: 'Get clear 30-day content strategy and brand sponsor pitch deck',
-    bio: 'Fashion curator & daily lifestyle creator focusing on minimalist thrift and conscious wear.',
-    avatarUrl: ''
-  }
-];
+export const initialCreators = [];
 
-export const initialOrders = [
-  {
-    _id: 'ord-101',
-    orderId: 'ORD-9842',
-    creatorId: 'creator-demo-1',
-    creatorName: 'Aarav Sharma',
-    creatorEmail: 'aarav@creator.in',
-    creatorPhone: '+91 98765 43210',
-    creatorHandle: '@aaravcodes',
-    serviceId: 'reel-editing',
-    serviceTitle: 'Reel Editing',
-    status: 'in_progress', // 7 stages: payment_pending, order_confirmed, brief_received, in_progress, review_clarification, delivered, completed
-    pricing: {
-      baseAmount: 500,
-      discountAmount: 50,
-      taxAmount: 0,
-      totalAmount: 450,
-      currency: 'INR',
-      isLifetime: false,
-      paymentMethod: 'UPI (GPay)',
-      paymentStatus: 'paid',
-      transactionId: 'UPI-9923847291',
-      couponCode: 'PULAAOO50'
-    },
-    brief: {
-      goal: 'Turn 3-minute screen recording tutorial into high-retention 45-second reel with kinetic code captions',
-      footageUrl: 'https://drive.google.com/drive/folders/demo-aarav-footage-101',
-      socialLink: 'https://instagram.com/aaravcodes',
-      instructions: 'Please cut all silence breaths, add neon green code highlights, and use trending upbeat lofi track.',
-      targetAudience: 'Software engineers & computer science students',
-      referenceLinks: 'https://instagram.com/p/demo-reference'
-    },
-    delivery: {
-      expectedDate: new Date(Date.now() + 86400000).toISOString(),
-      deliverableUrl: '',
-      deliveryNotes: 'Lead editor assigned. Sound design underway.',
-      deliveredAt: null
-    },
-    assignedTo: {
-      name: 'Rohit K. (Senior Video Editor)',
-      role: 'In-House Production Lead',
-      email: 'rohit@pulaaoo.in'
-    },
-    clarificationNeeded: false,
-    messages: [
-      {
-        _id: 'msg-1',
-        sender: 'system',
-        senderName: 'Pulaaoo Bot',
-        text: 'Order #ORD-9842 confirmed! Brief received and assigned to Rohit K.',
-        timestamp: new Date(Date.now() - 3600000 * 3).toISOString()
-      },
-      {
-        _id: 'msg-2',
-        sender: 'creator',
-        senderName: 'Aarav Sharma',
-        text: 'Hi team, please ensure the python terminal text is clearly zoomed in around 0:15!',
-        timestamp: new Date(Date.now() - 3600000 * 2).toISOString()
-      },
-      {
-        _id: 'msg-3',
-        sender: 'admin',
-        senderName: 'Rohit K.',
-        text: 'Noted Aarav! We are applying dynamic punch-in zooms at that exact timestamp.',
-        timestamp: new Date(Date.now() - 3600000 * 1).toISOString()
-      }
-    ],
-    review: null,
-    createdAt: new Date(Date.now() - 3600000 * 5).toISOString()
-  },
-  {
-    _id: 'ord-102',
-    orderId: 'ORD-9843',
-    creatorId: 'creator-demo-2',
-    creatorName: 'Pooja Verma',
-    creatorEmail: 'pooja@lifestyle.in',
-    creatorPhone: '+91 98222 33445',
-    creatorHandle: '@pooja_aesthetic',
-    serviceId: 'social-media-manager',
-    serviceTitle: 'Social Media Manager (SMM)',
-    status: 'delivered',
-    pricing: {
-      baseAmount: 999,
-      discountAmount: 0,
-      taxAmount: 0,
-      totalAmount: 999,
-      currency: 'INR',
-      isLifetime: true,
-      paymentMethod: 'UPI (PhonePe)',
-      paymentStatus: 'paid',
-      transactionId: 'UPI-8847291048',
-      couponCode: ''
-    },
-    brief: {
-      goal: 'Audit current grid aesthetic and create 30-day viral roadmap for autumn thrift lookbooks',
-      footageUrl: '',
-      socialLink: 'https://instagram.com/pooja_aesthetic',
-      instructions: 'Need hooks that do not sound robotic or salesy.',
-      targetAudience: 'College women & young working professionals aged 18-28'
-    },
-    delivery: {
-      expectedDate: new Date(Date.now() - 3600000 * 2).toISOString(),
-      deliverableUrl: 'https://drive.google.com/file/d/pulaaoo-pooja-30day-roadmap.pdf/view',
-      deliveryNotes: 'Your full 360° Audit & 30-Day Strategy is ready! Download the PDF above.',
-      deliveredAt: new Date(Date.now() - 3600000 * 2).toISOString()
-    },
-    assignedTo: {
-      name: 'Sneha Mehta (Growth Lead)',
-      role: 'Content Strategist',
-      email: 'sneha@pulaaoo.in'
-    },
-    clarificationNeeded: false,
-    messages: [
-      {
-        _id: 'msg-4',
-        sender: 'system',
-        senderName: 'Pulaaoo Bot',
-        text: 'Order #ORD-9843 has been delivered! Please review your strategy deck.',
-        timestamp: new Date(Date.now() - 3600000 * 2).toISOString()
-      }
-    ],
-    review: {
-      rating: 5,
-      comment: 'Super crisp roadmap! The 50 viral hooks alone gave me clarity for the entire month.',
-      reviewedAt: new Date(Date.now() - 3600000).toISOString()
-    },
-    createdAt: new Date(Date.now() - 86400000 * 2).toISOString()
-  }
-];
+export const initialOrders = [];
 
 export const memoryStore = {
   services: [...initialServices],
-  creators: [...initialCreators],
-  orders: [...initialOrders],
-  bookings: [
-    {
-      _id: 'demo-lead-1',
-      name: 'Rohan Verma',
-      handle: '@rohanbuilds (YT: 120k)',
-      service: 'all',
-      followerBracket: 'mid',
-      message: 'Looking for 15 reels a month + 1 studio shoot in Mumbai.',
-      phone: '+91 98200 12345',
-      email: 'rohan@creator.studio',
-      status: 'in_progress',
-      estimatedBudget: 85000,
-      source: 'web_modal',
-      createdAt: new Date(Date.now() - 3600000 * 4).toISOString()
-    }
-  ],
+  creators: [],
+  orders: [],
+  bookings: [],
   shootBookings: [],
   talents: [],
   caseStudies: [],
@@ -407,55 +235,9 @@ export const memoryStore = {
       specialty: 'Platform Admin',
       isActive: true,
       createdBy: 'System',
-      createdAt: new Date(Date.now() - 86400000 * 30).toISOString()
-    },
-    {
-      _id: 'staff-ops-1',
-      name: 'Sneha Mehta',
-      email: 'sneha@pulaaoo.in',
-      role: 'Operations Manager',
-      city: 'Bengaluru',
-      specialty: 'Order Lifecycle & Assignment',
-      isActive: true,
-      createdBy: 'Super Admin',
-      createdAt: new Date(Date.now() - 86400000 * 14).toISOString()
-    },
-    {
-      _id: 'staff-provider-1',
-      name: 'Rohit K.',
-      email: 'rohit@pulaaoo.in',
-      role: 'Service Provider',
-      city: 'Delhi NCR',
-      specialty: 'Senior Video Editor',
-      isActive: true,
-      createdBy: 'Super Admin',
-      createdAt: new Date(Date.now() - 86400000 * 10).toISOString()
+      createdAt: new Date().toISOString()
     }
   ],
-  auditLogs: [
-    {
-      _id: 'audit-init-1',
-      action: 'ORDER_ASSIGNED',
-      entityType: 'order',
-      entityId: 'ORD-9843',
-      summary: 'Assigned order #ORD-9843 to Sneha Mehta (Growth Lead)',
-      details: { assignee: 'Sneha Mehta (Growth Lead)', role: 'Content Strategist' },
-      actorName: 'Sneha Mehta',
-      actorEmail: 'sneha@pulaaoo.in',
-      actorRole: 'Operations Manager',
-      timestamp: new Date(Date.now() - 3600000 * 5).toISOString()
-    },
-    {
-      _id: 'audit-init-2',
-      action: 'ORDER_DELIVERED',
-      entityType: 'order',
-      entityId: 'ORD-9843',
-      summary: 'Published deliverable for order #ORD-9843',
-      details: { deliverableUrl: 'https://drive.google.com/file/d/pulaaoo-pooja-30day-roadmap.pdf/view' },
-      actorName: 'Rohit K.',
-      actorEmail: 'rohit@pulaaoo.in',
-      actorRole: 'Service Provider',
-      timestamp: new Date(Date.now() - 3600000 * 2).toISOString()
-    }
-  ]
+  auditLogs: [],
+  editors: []
 };

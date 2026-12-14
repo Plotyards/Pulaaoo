@@ -2,7 +2,8 @@ import React, { useState, useEffect } from 'react';
 import { 
   User, Package, Clock, CheckCircle2, Search, Filter, 
   ArrowRight, ExternalLink, MessageCircle, AlertCircle, 
-  Edit3, FileText, Download, Sparkles, PlusCircle 
+  Edit3, FileText, Download, Sparkles, PlusCircle,
+  Scissors, Camera, UserCheck, MapPin, Link2, Zap, Users
 } from 'lucide-react';
 import { fetchOrders } from '../services/api';
 import { DashboardOrdersSkeleton } from './Skeleton';
@@ -30,6 +31,15 @@ export default function CreatorDashboard({
   const [search, setSearch] = useState('');
   const [loading, setLoading] = useState(false);
 
+  // Dashboard Quick Reel Editing State
+  const [reelDriveLink, setReelDriveLink] = useState('');
+  const [reelTiming, setReelTiming] = useState('24h'); // '24h' (₹500) | '12h' (₹600)
+  const [reelNotes, setReelNotes] = useState('');
+
+  // Dashboard Quick Videographer State (Delhi NCR only)
+  const [shootCityArea, setShootCityArea] = useState('New Delhi');
+  const [shootDate, setShootDate] = useState('');
+
   const loadCreatorOrders = async () => {
     setLoading(true);
     try {
@@ -53,6 +63,39 @@ export default function CreatorDashboard({
   const activeOrdersCount = orders.filter(o => o.status !== 'completed' && o.status !== 'cancelled').length;
   const completedOrdersCount = orders.filter(o => o.status === 'completed' || o.status === 'delivered').length;
   const totalInvested = orders.reduce((sum, o) => sum + (o.pricing?.totalAmount || 0), 0);
+  const freeSmmOrder = orders.find(o => o.serviceId === 'free-social-media-manager' || o.serviceId === 'social-media-manager');
+
+  const handleQuickReelSubmit = (e) => {
+    e.preventDefault();
+    if (!reelDriveLink.trim()) {
+      showToast('Please paste your Google Drive link first');
+      return;
+    }
+    const price = reelTiming === '12h' ? 600 : 500;
+    onOpenBookModal({
+      serviceId: 'reel-editing',
+      title: 'Reel Editing (Up to 1 Min)',
+      price,
+      deliveryTiming: reelTiming,
+      footageUrl: reelDriveLink.trim(),
+      instructions: reelNotes.trim(),
+      goal: `Reel Edit (${reelTiming === '12h' ? '12 hrs Express' : '24 hrs Standard'})`,
+      initialStep: 2
+    });
+  };
+
+  const handleQuickVideographerBook = (e) => {
+    e.preventDefault();
+    onOpenBookModal({
+      serviceId: 'videographer',
+      title: 'Videographer (One Day Shoot)',
+      price: 3000,
+      shootLocation: shootCityArea,
+      shootDate,
+      goal: `1-Day Videographer Shoot in ${shootCityArea}, Delhi NCR`,
+      initialStep: 2
+    });
+  };
 
   return (
     <div className="min-h-screen bg-[#140124] text-white pt-8 pb-20 px-4 sm:px-6 lg:px-8">
@@ -144,28 +187,218 @@ export default function CreatorDashboard({
           </div>
         </div>
 
-        {/* Quick Service Booking Banner */}
-        <div className="p-4 rounded-2xl bg-[#1D0233] border border-[#450F73] flex flex-wrap items-center justify-between gap-3">
-          <div className="flex items-center gap-3">
-            <Sparkles className="w-5 h-5 text-[#B8F500]" />
-            <span className="text-xs text-[#D4C3EC]">
-              Need a quick turn? Book <strong className="text-white">Reel Editing at ₹500</strong> or get your <strong className="text-white">SMM 30-Day Strategy at ₹999 lifetime</strong>.
-            </span>
+        {/* Free Social Media Manager Banner (Scripting, Searching, Collaboration — ₹0 Free) */}
+        <div className="rounded-3xl bg-gradient-to-br from-[#260542] via-[#1D0233] to-[#140124] border-2 border-[#B8F500]/60 p-6 sm:p-7 shadow-xl space-y-5">
+          <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
+            <div className="space-y-1">
+              <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[#B8F500]/15 border border-[#B8F500]/50 text-[10px] font-mono font-bold text-[#B8F500]">
+                <UserCheck className="w-3.5 h-3.5" />
+                <span>FREE SOCIAL MEDIA MANAGER • ₹0 FOREVER</span>
+              </div>
+              <h2 className="font-display font-extrabold text-xl sm:text-2xl text-white">
+                {freeSmmOrder ? 'Your Free Social Media Manager is Active' : 'Hire Your Free Social Media Manager'}
+              </h2>
+              <p className="text-xs sm:text-sm text-[#D4C3EC]">
+                Your manager helps you grow completely free — handling Scripting, Searching & Collaborations for you.
+              </p>
+            </div>
+
+            {freeSmmOrder ? (
+              <button
+                onClick={() => onSelectOrder(freeSmmOrder)}
+                className="btn-primary py-2.5 px-5 text-xs font-bold flex items-center gap-2 shrink-0"
+              >
+                <MessageCircle className="w-4 h-4" />
+                <span>Chat with Manager ({freeSmmOrder.orderId})</span>
+              </button>
+            ) : (
+              <button
+                onClick={() => onOpenBookModal({
+                  serviceId: 'free-social-media-manager',
+                  title: 'Free Social Media Manager',
+                  price: 0,
+                  isFree: true,
+                  goal: 'Free SMM Growth Support (Scripting, Searching & Collaboration)'
+                })}
+                className="btn-primary py-2.5 px-5 text-xs font-bold flex items-center gap-2 shrink-0"
+              >
+                <UserCheck className="w-4 h-4" />
+                <span>Hire Free Manager (₹0)</span>
+              </button>
+            )}
           </div>
-          <div className="flex gap-2">
-            <button
-              onClick={() => onOpenBookModal({ service: 'reel-editing', price: 500 })}
-              className="py-1.5 px-3 rounded-lg bg-[#260542] hover:bg-[#340859] border border-[#5E189B] text-xs font-mono text-[#B8F500] font-bold"
-            >
-              Book Reel (₹500)
-            </button>
-            <button
-              onClick={() => onOpenBookModal({ service: 'social-media-manager', price: 999, isLifetime: true })}
-              className="py-1.5 px-3 rounded-lg bg-[#B8F500] hover:bg-[#c9ff1a] text-[#140124] text-xs font-mono font-bold"
-            >
-              Get SMM (₹999)
-            </button>
+
+          <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+            {[
+              { icon: FileText, title: 'Scripting (Free)', desc: 'Word-for-word viral reel scripts & hooks tailored to your niche.' },
+              { icon: Search, title: 'Searching (Free)', desc: 'Daily trend, audio, topic & keyword searching so you never run out of ideas.' },
+              { icon: Users, title: 'Collaboration (Free)', desc: 'Manager finds and brings brand & creator collaborations to grow your reach.' }
+            ].map((item, idx) => (
+              <div key={idx} className="p-3.5 rounded-2xl bg-[#140124]/90 border border-[#450F73] flex items-start gap-3">
+                <div className="w-9 h-9 rounded-xl bg-[#260542] border border-[#5E189B] flex items-center justify-center shrink-0">
+                  <item.icon className="w-4 h-4 text-[#B8F500]" />
+                </div>
+                <div>
+                  <div className="font-display font-bold text-sm text-white">{item.title}</div>
+                  <div className="text-[11px] text-[#9E88BD] mt-0.5 leading-relaxed">{item.desc}</div>
+                </div>
+              </div>
+            ))}
           </div>
+        </div>
+
+        {/* Editing & Videography Workspace (Unlocked after Signup) */}
+        <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+          {/* Option 1: Reel Editing Card */}
+          <form onSubmit={handleQuickReelSubmit} className="rounded-3xl bg-[#1D0233] border border-[#5E189B] hover:border-[#B8F500]/70 transition-all p-6 sm:p-7 flex flex-col justify-between space-y-5">
+            <div className="space-y-4">
+              <div className="flex items-start justify-between gap-3">
+                <div className="flex items-center gap-3">
+                  <div className="w-11 h-11 rounded-2xl bg-[#140124] border border-[#5E189B] flex items-center justify-center">
+                    <Scissors className="w-5 h-5 text-[#B8F500]" />
+                  </div>
+                  <div>
+                    <h3 className="font-display font-extrabold text-lg sm:text-xl text-white">Reel Editing</h3>
+                    <p className="text-xs text-[#9E88BD]">Per reel up to 1 min • ₹500 (24 hrs) / ₹600 (12 hrs)</p>
+                  </div>
+                </div>
+                <span className="px-3 py-1 rounded-full bg-[#B8F500]/15 border border-[#B8F500]/40 text-xs font-mono font-extrabold text-[#B8F500]">
+                  ₹{reelTiming === '12h' ? 600 : 500}
+                </span>
+              </div>
+
+              <div>
+                <label className="text-[11px] font-mono text-[#D4C3EC] block mb-1.5 flex items-center gap-1.5">
+                  <Link2 className="w-3.5 h-3.5 text-[#B8F500]" />
+                  <span>Share Your Google Drive Link (Raw Footage)</span>
+                </label>
+                <input
+                  type="url"
+                  required
+                  value={reelDriveLink}
+                  onChange={(e) => setReelDriveLink(e.target.value)}
+                  placeholder="https://drive.google.com/drive/folders/..."
+                  className="w-full bg-[#140124] border border-[#450F73] focus:border-[#B8F500] rounded-xl px-3.5 py-2.5 text-xs text-white placeholder-[#9E88BD] outline-none"
+                />
+              </div>
+
+              <div>
+                <label className="text-[11px] font-mono text-[#D4C3EC] block mb-1.5">
+                  Choose Delivery Timing
+                </label>
+                <div className="grid grid-cols-2 gap-3">
+                  <button
+                    type="button"
+                    onClick={() => setReelTiming('24h')}
+                    className={`p-3 rounded-xl border text-left transition-all ${
+                      reelTiming === '24h'
+                        ? 'bg-[#B8F500]/15 border-[#B8F500] text-white'
+                        : 'bg-[#140124] border-[#450F73] text-[#D4C3EC]'
+                    }`}
+                  >
+                    <div className="font-mono font-bold text-sm text-[#B8F500]">24 hrs — ₹500</div>
+                    <div className="text-[10px] text-[#9E88BD]">Up to 1 min reel</div>
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setReelTiming('12h')}
+                    className={`p-3 rounded-xl border text-left transition-all ${
+                      reelTiming === '12h'
+                        ? 'bg-[#B8F500]/15 border-[#B8F500] text-white'
+                        : 'bg-[#140124] border-[#450F73] text-[#D4C3EC]'
+                    }`}
+                  >
+                    <div className="font-mono font-bold text-sm text-[#B8F500]">12 hrs — ₹600</div>
+                    <div className="text-[10px] text-[#9E88BD]">Express delivery</div>
+                  </button>
+                </div>
+              </div>
+
+              <div>
+                <input
+                  type="text"
+                  value={reelNotes}
+                  onChange={(e) => setReelNotes(e.target.value)}
+                  placeholder="Optional editing notes (captions style, music vibe)..."
+                  className="w-full bg-[#140124] border border-[#450F73] focus:border-[#B8F500] rounded-xl px-3.5 py-2 text-xs text-white placeholder-[#9E88BD] outline-none"
+                />
+              </div>
+            </div>
+
+            <button
+              type="submit"
+              className="w-full btn-primary py-3 font-bold text-xs sm:text-sm flex items-center justify-center gap-2 shadow-lg"
+            >
+              <Zap className="w-4 h-4" />
+              <span>Pay ₹{reelTiming === '12h' ? 600 : 500} & Edit Reel ({reelTiming === '12h' ? '12 hrs' : '24 hrs'})</span>
+              <ArrowRight className="w-4 h-4" />
+            </button>
+          </form>
+
+          {/* Option 2: Videographer Card (Delhi NCR Only, ₹3,000 / day) */}
+          <form onSubmit={handleQuickVideographerBook} className="rounded-3xl bg-[#1D0233] border border-[#5E189B] hover:border-[#B8F500]/70 transition-all p-6 sm:p-7 flex flex-col justify-between space-y-5">
+            <div className="space-y-4">
+              <div className="flex items-start justify-between gap-3">
+                <div className="flex items-center gap-3">
+                  <div className="w-11 h-11 rounded-2xl bg-[#140124] border border-[#5E189B] flex items-center justify-center">
+                    <Camera className="w-5 h-5 text-[#B8F500]" />
+                  </div>
+                  <div>
+                    <h3 className="font-display font-extrabold text-lg sm:text-xl text-white">Videographer Shoot</h3>
+                    <p className="text-xs text-[#9E88BD]">One Day Full Shoot • 4K Camera & Audio</p>
+                  </div>
+                </div>
+                <span className="px-3 py-1 rounded-full bg-[#B8F500]/15 border border-[#B8F500]/40 text-xs font-mono font-extrabold text-[#B8F500]">
+                  ₹3,000 / Day
+                </span>
+              </div>
+
+              <div className="p-3 rounded-xl bg-[#B8F500]/10 border border-[#B8F500]/40 flex items-center gap-2.5 text-xs text-[#B8F500] font-mono">
+                <MapPin className="w-4 h-4 shrink-0" />
+                <span>Location: Currently available in <strong>Delhi NCR</strong> only</span>
+              </div>
+
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <div>
+                  <label className="text-[11px] font-mono text-[#D4C3EC] block mb-1.5">Delhi NCR Location</label>
+                  <select
+                    value={shootCityArea}
+                    onChange={(e) => setShootCityArea(e.target.value)}
+                    className="w-full bg-[#140124] border border-[#450F73] focus:border-[#B8F500] rounded-xl px-3 py-2.5 text-xs text-white outline-none"
+                  >
+                    <option value="New Delhi">New Delhi</option>
+                    <option value="Gurugram">Gurugram</option>
+                    <option value="Noida">Noida</option>
+                    <option value="Faridabad">Faridabad</option>
+                    <option value="Ghaziabad">Ghaziabad</option>
+                  </select>
+                </div>
+                <div>
+                  <label className="text-[11px] font-mono text-[#D4C3EC] block mb-1.5">Preferred Shoot Date</label>
+                  <input
+                    type="date"
+                    value={shootDate}
+                    onChange={(e) => setShootDate(e.target.value)}
+                    className="w-full bg-[#140124] border border-[#450F73] focus:border-[#B8F500] rounded-xl px-3 py-2.5 text-xs text-white outline-none"
+                  />
+                </div>
+              </div>
+
+              <div className="p-3 rounded-xl bg-[#140124] border border-[#450F73] text-[11px] text-[#D4C3EC] space-y-1">
+                <div>• Full 1-day on-location shoot across Delhi NCR</div>
+                <div>• 4K camera, gimbal, wireless mic & raw footage on Drive</div>
+              </div>
+            </div>
+
+            <button
+              type="submit"
+              className="w-full btn-primary py-3 font-bold text-xs sm:text-sm flex items-center justify-center gap-2 shadow-lg"
+            >
+              <Camera className="w-4 h-4" />
+              <span>Book Videographer for 1 Day (₹3,000)</span>
+              <ArrowRight className="w-4 h-4" />
+            </button>
+          </form>
         </div>
 
         {/* Orders List Section */}

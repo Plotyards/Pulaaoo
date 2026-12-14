@@ -3,28 +3,28 @@ import { ChevronDown, HelpCircle, ShieldCheck } from 'lucide-react';
 
 const FAQS = [
   {
-    q: 'Is the ₹999 Social Media Manager plan a monthly subscription?',
-    a: 'NO. This is strictly a one-time purchase with lifetime access. You receive a comprehensive 360° account audit, a custom 30-day content pillar roadmap, profile optimization blueprint, and 50+ viral hook templates. There is no recurring fee or subscription trap. Ongoing 1-on-1 human daily posting is available separately as an optional retainer.'
+    q: 'Is the Social Media Manager really free for creators?',
+    a: 'Yes! Creators can hire a dedicated Social Media Manager for free on Pulaaoo. Your manager helps you grow by handling scripting, trend & topic searching, and bringing brand & creator collaborations.'
   },
   {
-    q: 'What is included in the ₹500 Reel Editing offer?',
-    a: 'For ₹500 per reel, you submit up to 5 minutes of raw footage via Google Drive or Dropbox. Our editors turn it into one polished, high-retention 9:16 vertical video (30-60s) complete with animated kinetic captions, sound design, hook retention pacing, color grading, and export in 1080p/4K MP4 within 24-48 hours.'
+    q: 'What is included in Reel Editing and how fast is delivery?',
+    a: 'Share your Google Drive raw footage link right from your Creator Dashboard. Our editors turn it into a polished 9:16 vertical reel (up to 1 min) with kinetic captions, sound design, and color grading. You can choose 24-hour standard delivery or 12-hour express delivery.'
   },
   {
-    q: 'How do revisions work if I want changes to my video?',
-    a: 'Every video edit includes 2 free revision rounds within 48 hours of delivery. Minor adjustments such as caption rephrasing, background music swaps, and trim timing are handled with priority turnaround in under 24 hours.'
+    q: 'Why are service rates hidden before login?',
+    a: 'Transparent rates for Reel Editing, Videography, and other production services unlock immediately once you create your free creator profile or submit your query.'
   },
   {
-    q: 'Do you guarantee follower count or virality?',
-    a: 'No, and we are proud to be transparent about this. Algorithms depend on audience behavior and watch time. We guarantee cinema-grade retention, dynamic hooks, professional sound, and data-backed content strategy — but we never promise fake bot numbers or guaranteed virality.'
+    q: 'Where is the Videographer service available right now?',
+    a: 'Currently, our 1-day Videographer shoot service is available across Delhi NCR (New Delhi, Gurugram, Noida, Faridabad, and Ghaziabad).'
+  },
+  {
+    q: 'How can a video editor join Working with Pulaaoo?',
+    a: 'Any editor who wants to work with Pulaaoo can sign up in the Working with Pulaaoo portal, build their editor profile, complete the one-time onboarding payout, and start accepting incoming creator reel projects.'
   },
   {
     q: 'How does payment and invoicing work in India?',
-    a: 'We accept all standard Indian payment methods: UPI (Google Pay, PhonePe, Paytm, BHIM), Debit & Credit Cards, and Net Banking. You receive an instant order confirmation, unique Order ID, and a downloadable Tax Invoice / Receipt for your records.'
-  },
-  {
-    q: 'Can I book camera crews and videographers for in-person shoots?',
-    a: 'Yes! We dispatch cinema camera operators equipped with Sony FX3 / A7S III 4K rigs, wireless lav mics, and studio lighting in Mumbai, Delhi NCR, Bengaluru, Hyderabad, Pune, and Chennai.'
+    a: 'We accept all standard Indian payment methods: UPI (Google Pay, PhonePe, Paytm, BHIM), Debit & Credit Cards, and Net Banking. You receive an instant order confirmation, unique Order ID, and a downloadable Tax Invoice / Receipt.'
   }
 ];
 

@@ -84,6 +84,8 @@ const orderSchema = new mongoose.Schema(
       paymentMethod: { type: String, default: 'UPI' },
       paymentStatus: { type: String, default: 'paid' },
       transactionId: { type: String, default: '' },
+      razorpayOrderId: { type: String, default: '' },
+      razorpayPaymentId: { type: String, default: '' },
       couponCode: { type: String, default: '' }
     },
     brief: {
@@ -92,7 +94,10 @@ const orderSchema = new mongoose.Schema(
       socialLink: { type: String, default: '' },
       instructions: { type: String, default: '' },
       targetAudience: { type: String, default: '' },
-      referenceLinks: { type: String, default: '' }
+      referenceLinks: { type: String, default: '' },
+      deliveryTiming: { type: String, default: '' },
+      shootLocation: { type: String, default: '' },
+      shootDate: { type: String, default: '' }
     },
     delivery: {
       expectedDate: { type: Date },

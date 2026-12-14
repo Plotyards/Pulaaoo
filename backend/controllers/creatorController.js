@@ -6,11 +6,11 @@ import { sendOtpEmail, getTeamNotificationEmails } from '../services/emailServic
 
 const otpStore = new Map();
 
-const resolveRoleFromEmailOrInput = (email, requestedRole) => {
+const resolveRoleFromEmailOrInput = (email) => {
   const norm = email.toLowerCase().trim();
-  const { adminEmail, opsEmail, providerEmail } = getTeamNotificationEmails();
+  const { adminEmail } = getTeamNotificationEmails();
 
-  // Check staff accounts created by Super Admin (or seeded defaults)
+  // Check staff accounts created by Super Admin (or Super Admin itself)
   const staffMatch = (memoryStore.staffAccounts || []).find(
     (s) => s.email.toLowerCase() === norm
   );
@@ -21,17 +21,8 @@ const resolveRoleFromEmailOrInput = (email, requestedRole) => {
     return { roleType: 'admin', adminRole: staffMatch.role, staffAccount: staffMatch };
   }
 
-  if (requestedRole && ['Super Admin', 'Operations Manager', 'Service Provider'].includes(requestedRole)) {
-    return { roleType: 'admin', adminRole: requestedRole };
-  }
   if (norm === adminEmail.toLowerCase() || norm === 'admin@pulaaoo.in') {
     return { roleType: 'admin', adminRole: 'Super Admin' };
-  }
-  if (norm === opsEmail.toLowerCase() || norm === 'sneha@pulaaoo.in') {
-    return { roleType: 'admin', adminRole: 'Operations Manager' };
-  }
-  if (norm === providerEmail.toLowerCase() || norm === 'rohit@pulaaoo.in') {
-    return { roleType: 'admin', adminRole: 'Service Provider' };
   }
   return { roleType: 'creator', adminRole: null };
 };
@@ -68,13 +59,21 @@ export const sendGmailOtp = async (req, res) => {
       role: roleLabel
     });
 
+    if (!mailResult.sentViaSmtp && process.env.NODE_ENV === 'production') {
+      otpStore.delete(cleanEmail);
+      return res.status(503).json({
+        success: false,
+        message: 'Email OTP delivery is not configured on the server. Set GMAIL_USER and GMAIL_APP_PASSWORD in backend/.env.'
+      });
+    }
+
     return res.json({
       success: true,
       message: mailResult.sentViaSmtp
         ? `6-digit OTP sent to ${cleanEmail}! Check your Gmail inbox.`
         : `6-digit OTP generated for ${cleanEmail} (SMTP not configured in .env yet — using dev OTP preview).`,
       sentViaSmtp: mailResult.sentViaSmtp,
-      devOtp: mailResult.sentViaSmtp ? undefined : otp
+      devOtp: mailResult.sentViaSmtp || process.env.NODE_ENV === 'production' ? undefined : otp
     });
   } catch (err) {
     return res.status(500).json({ success: false, message: err.message });

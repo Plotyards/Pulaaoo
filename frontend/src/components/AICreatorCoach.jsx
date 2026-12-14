@@ -5,8 +5,8 @@ import { askAICoachAPI } from '../services/api';
 const INITIAL_PROMPTS = [
   'Naya creator hoon, kahan se start karun?',
   'Mera niche Tech hai, reel ideas do',
-  'Mujhe Reel edit karwani hai (₹500)',
-  'Social Media Manager hire karna hai (₹999)'
+  'Mujhe Reel edit karwani hai',
+  'Free Social Media Manager hire karna hai'
 ];
 
 const MAX_SESSION_MESSAGES = 25;
@@ -246,7 +246,7 @@ export default function AICreatorCoach({
                           Recommended For You
                         </span>
                         <span className="font-mono font-extrabold text-sm text-[#B8F500]">
-                          ₹{msg.suggestedService.price}
+                          {creator ? `₹${msg.suggestedService.price}` : 'Login for Rate'}
                         </span>
                       </div>
                       <div className="font-display font-bold text-sm text-white">

@@ -4,6 +4,7 @@ import { memoryStore } from '../store/memoryStore.js';
 import { isMongoConnected } from '../config/db.js';
 import { sendOrderNotification } from '../services/emailService.js';
 import { getActorFromRequest, recordAuditLog } from '../utils/auditLogger.js';
+import { getRazorpayInstance, verifyRazorpaySignature } from './paymentController.js';
 
 const buildOrderQuery = (id) => {
   if (mongoose.Types.ObjectId.isValid(id)) {
@@ -34,6 +35,24 @@ export const createOrder = async (req, res) => {
     }
 
     const uniqueOrderId = `ORD-${Math.floor(1000 + Math.random() * 9000)}`;
+    const totalAmount = Number(pricing?.totalAmount ?? 500);
+    const isFreeOrder = totalAmount === 0 || serviceId === 'free-social-media-manager' || serviceId === 'social-media-manager';
+    const deliveryHours = brief?.deliveryTiming === '12h' ? 12 : brief?.deliveryTiming === '24h' ? 24 : 48;
+
+    // Verify Razorpay payment signature for paid orders when Razorpay is configured
+    if (!isFreeOrder && totalAmount > 0 && getRazorpayInstance()) {
+      const razorpay_order_id = pricing?.razorpayOrderId;
+      const razorpay_payment_id = pricing?.razorpayPaymentId;
+      const razorpay_signature = pricing?.razorpaySignature;
+
+      if (!verifyRazorpaySignature({ razorpay_order_id, razorpay_payment_id, razorpay_signature })) {
+        return res.status(400).json({
+          success: false,
+          message: 'Payment verification failed. Please complete Razorpay checkout.'
+        });
+      }
+    }
+
     const newOrderData = {
       orderId: uniqueOrderId,
       creatorId: creatorId || `creator-${Date.now()}`,
@@ -45,15 +64,17 @@ export const createOrder = async (req, res) => {
       serviceTitle: serviceTitle || 'Pulaaoo Creator Service',
       status: 'order_confirmed',
       pricing: {
-        baseAmount: pricing?.baseAmount || 500,
-        discountAmount: pricing?.discountAmount || 0,
-        taxAmount: pricing?.taxAmount || 0,
-        totalAmount: pricing?.totalAmount || 500,
+        baseAmount: pricing?.baseAmount ?? 500,
+        discountAmount: pricing?.discountAmount ?? 0,
+        taxAmount: pricing?.taxAmount ?? 0,
+        totalAmount: isFreeOrder ? 0 : totalAmount,
         currency: 'INR',
         isLifetime: Boolean(pricing?.isLifetime),
-        paymentMethod: pricing?.paymentMethod || 'UPI',
+        paymentMethod: isFreeOrder ? 'FREE (₹0)' : (pricing?.paymentMethod || 'Razorpay'),
         paymentStatus: 'paid',
-        transactionId: pricing?.transactionId || `TXN-${Date.now().toString().slice(-8)}`,
+        transactionId: pricing?.razorpayPaymentId || pricing?.transactionId || `TXN-${Date.now().toString().slice(-8)}`,
+        razorpayOrderId: pricing?.razorpayOrderId || '',
+        razorpayPaymentId: pricing?.razorpayPaymentId || '',
         couponCode: pricing?.couponCode || ''
       },
       brief: {
@@ -62,10 +83,13 @@ export const createOrder = async (req, res) => {
         socialLink: brief?.socialLink || '',
         instructions: brief?.instructions || '',
         targetAudience: brief?.targetAudience || '',
-        referenceLinks: brief?.referenceLinks || ''
+        referenceLinks: brief?.referenceLinks || '',
+        deliveryTiming: brief?.deliveryTiming || '',
+        shootLocation: brief?.shootLocation || '',
+        shootDate: brief?.shootDate || ''
       },
       delivery: {
-        expectedDate: new Date(Date.now() + 86400000 * 2).toISOString(),
+        expectedDate: new Date(Date.now() + 3600000 * deliveryHours).toISOString(),
         deliverableUrl: '',
         deliveryNotes: '',
         deliveredAt: null

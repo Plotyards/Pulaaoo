@@ -22,7 +22,11 @@ export default function ServiceDetailModal({ service, isOpen, onClose, onBookNow
         <div className="mb-4">
           {service.badge && (
             <span className="inline-block px-3 py-1 rounded-full text-xs font-mono font-bold uppercase tracking-wider bg-[#B8F500] text-[#140124] mb-3">
-              {service.badge}
+              {hasCreatorProfile
+                ? service.badge
+                : (service.serviceId === 'social-media-manager'
+                    ? '100% FREE • GROWTH MANAGER'
+                    : 'UNLOCK RATE AFTER SIGNUP')}
             </span>
           )}
           <h2 className="font-display font-extrabold text-2xl sm:text-3xl text-white">

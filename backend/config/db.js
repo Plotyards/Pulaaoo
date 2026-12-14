@@ -27,5 +27,5 @@ export const isMongoConnected = () => isDbConnected;
 
 export const getDbStatus = () => ({
   connected: isDbConnected,
-  mongoUri: process.env.MONGO_URI || 'mongodb://127.0.0.1:27017/pulaaoo'
+  mode: isDbConnected ? 'mongodb' : 'memory-fallback'
 });

@@ -200,8 +200,8 @@ export default function StaffPortalLogin({ onAuthSuccess, onSwitchTestAccount, o
           </form>
         )}
 
-        {/* Quick QA Staff Access (only visible on special staff link) */}
-        {onSwitchTestAccount && step === 'email' && (
+        {/* Quick QA Staff Access (Dev / QA only) */}
+        {import.meta.env.DEV && onSwitchTestAccount && step === 'email' && (
           <div className="mt-6 pt-4 border-t border-[#450F73]">
             <div className="text-[10px] font-mono font-bold text-[#9E88BD] uppercase mb-2.5">
               Quick Staff Access (Dev / QA)

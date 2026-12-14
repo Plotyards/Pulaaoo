@@ -19,9 +19,10 @@ import Toast from './components/Toast';
 import AICreatorCoach from './components/AICreatorCoach';
 import NotFoundPage from './components/NotFoundPage';
 import StaffPortalLogin from './components/StaffPortalLogin';
+import WorkingWithPulaaoo from './components/WorkingWithPulaaoo';
 
 import { fetchHealth, fetchServices } from './services/api';
-import { MessageCircle } from 'lucide-react';
+import { MessageCircle, Briefcase, ArrowRight } from 'lucide-react';
 
 export default function App() {
   const [activeView, setActiveView] = useState(() => {
@@ -299,6 +300,34 @@ export default function App() {
             <PricingMatrix onBookService={handleOpenBookModal} />
           )}
 
+          {/* Working with Pulaaoo — Editor Onboarding Section */}
+          <section className="py-16 bg-[#1D0233]/60 border-y border-[#450F73]">
+            <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col md:flex-row items-center justify-between gap-6">
+              <div className="space-y-2 text-center md:text-left">
+                <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[#B8F500]/15 border border-[#B8F500]/50 text-[10px] font-mono font-bold text-[#B8F500]">
+                  <Briefcase className="w-3.5 h-3.5" />
+                  <span>WORKING WITH PULAAOO • FOR VIDEO EDITORS</span>
+                </div>
+                <h2 className="font-display font-extrabold text-2xl sm:text-3xl text-white">
+                  Are You an Editor? Work With Pulaaoo!
+                </h2>
+                <p className="text-xs sm:text-sm text-[#D4C3EC] max-w-xl">
+                  Sign up in <strong className="text-white">Working with Pulaaoo</strong>, build your editor profile, complete your onboarding, and start working on incoming creator reel projects.
+                </p>
+              </div>
+              <button
+                onClick={() => {
+                  setActiveView('working-with-pulaaoo');
+                  window.scrollTo({ top: 0, behavior: 'smooth' });
+                }}
+                className="btn-primary py-3.5 px-6 text-sm font-bold flex items-center gap-2 shrink-0 shadow-xl"
+              >
+                <span>Join Working with Pulaaoo</span>
+                <ArrowRight className="w-4 h-4" />
+              </button>
+            </div>
+          </section>
+
           {/* FAQs & Product Rules */}
           <FaqSection />
 
@@ -340,6 +369,13 @@ export default function App() {
           adminRole={adminRole}
           setAdminRole={setAdminRole}
           adminUser={adminUser}
+        />
+      )}
+
+      {activeView === 'working-with-pulaaoo' && (
+        <WorkingWithPulaaoo
+          showToast={showToast}
+          onBackToMain={() => setActiveView('main')}
         />
       )}
 

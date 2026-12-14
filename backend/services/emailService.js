@@ -2,32 +2,44 @@ import nodemailer from 'nodemailer';
 import { memoryStore } from '../store/memoryStore.js';
 
 const getSmtpConfig = () => {
-  const user = process.env.GMAIL_USER || process.env.SMTP_USER || '';
-  const pass = process.env.GMAIL_APP_PASSWORD || process.env.SMTP_PASS || '';
-  return { user: user.trim(), pass: pass.trim() };
+  const host = (process.env.SMTP_HOST || '').trim();
+  const port = Number(process.env.SMTP_PORT) || 465;
+  const secure = process.env.SMTP_SECURE ? process.env.SMTP_SECURE === 'true' : port === 465;
+  const user = (process.env.SMTP_USER || process.env.GMAIL_USER || '').trim();
+  const pass = (process.env.SMTP_PASS || process.env.GMAIL_APP_PASSWORD || '').trim();
+  const from = (process.env.SMTP_FROM || `"PULAAOO Creator Platform" <${user}>`).trim();
+  return { host, port, secure, user, pass, from };
 };
 
 let cachedTransporter = null;
-let cachedUser = '';
+let cachedCacheKey = '';
 
 const getTransporter = () => {
-  const { user, pass } = getSmtpConfig();
+  const { host, port, secure, user, pass } = getSmtpConfig();
   if (!user || !pass) return null;
 
-  if (!cachedTransporter || cachedUser !== user) {
-    cachedTransporter = nodemailer.createTransport({
-      service: 'gmail',
-      auth: { user, pass }
-    });
-    cachedUser = user;
+  const cacheKey = `${host}|${port}|${secure}|${user}`;
+  if (!cachedTransporter || cachedCacheKey !== cacheKey) {
+    cachedTransporter = host
+      ? nodemailer.createTransport({
+          host,
+          port,
+          secure,
+          auth: { user, pass }
+        })
+      : nodemailer.createTransport({
+          service: 'gmail',
+          auth: { user, pass }
+        });
+    cachedCacheKey = cacheKey;
   }
   return cachedTransporter;
 };
 
 export const getTeamNotificationEmails = () => {
   const adminEmail = (process.env.ADMIN_EMAIL || 'admin@pulaaoo.in').trim();
-  const opsEmail = (process.env.OPS_MANAGER_EMAIL || 'sneha@pulaaoo.in').trim();
-  const providerEmail = (process.env.PROVIDER_EMAIL || 'rohit@pulaaoo.in').trim();
+  const opsEmail = (process.env.OPS_MANAGER_EMAIL || adminEmail).trim();
+  const providerEmail = (process.env.PROVIDER_EMAIL || adminEmail).trim();
   return { adminEmail, opsEmail, providerEmail };
 };
 
@@ -50,10 +62,10 @@ export const sendEmail = async ({ to, subject, html, text }) => {
   }
 
   const transporter = getTransporter();
-  const { user } = getSmtpConfig();
+  const { from } = getSmtpConfig();
 
   if (!transporter) {
-    console.log(`\n📧 [EMAIL PREVIEW - Configure GMAIL_USER & GMAIL_APP_PASSWORD in backend/.env for real Gmail delivery]`);
+    console.log(`\n📧 [EMAIL PREVIEW - Configure SMTP_HOST/SMTP_USER/SMTP_PASS (or GMAIL_USER/GMAIL_APP_PASSWORD) in backend/.env]`);
     console.log(`   To: ${recipients.join(', ')}`);
     console.log(`   Subject: ${subject}`);
     console.log(`   Body: ${text || '(HTML email)'}\n`);
@@ -63,7 +75,7 @@ export const sendEmail = async ({ to, subject, html, text }) => {
 
   try {
     const info = await transporter.sendMail({
-      from: `"PULAAOO Creator Platform" <${user}>`,
+      from,
       to: recipients.join(', '),
       subject,
       text,
@@ -72,7 +84,7 @@ export const sendEmail = async ({ to, subject, html, text }) => {
     recordEmailLog({ to: recipients, subject, text, status: 'sent', messageId: info.messageId });
     return { success: true, sentViaSmtp: true, messageId: info.messageId };
   } catch (err) {
-    console.error('❌ Gmail SMTP send error:', err.message);
+    console.error('❌ SMTP send error:', err.message);
     recordEmailLog({ to: recipients, subject, text, status: 'failed', error: err.message });
     return { success: false, sentViaSmtp: false, error: err.message };
   }

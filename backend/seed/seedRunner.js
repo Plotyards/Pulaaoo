@@ -21,12 +21,6 @@ const seed = async () => {
     await CaseStudy.insertMany(initialCaseStudies.map(({ _id, ...rest }) => rest));
     console.log(`✅ Seeded ${initialCaseStudies.length} case studies`);
 
-    const existingBookings = await Booking.countDocuments();
-    if (existingBookings === 0) {
-      await Booking.insertMany(memoryStore.bookings.map(({ _id, ...rest }) => rest));
-      console.log(`✅ Seeded demo booking leads`);
-    }
-
     console.log('🌱 Seeding completed successfully!');
     process.exit(0);
   } catch (error) {

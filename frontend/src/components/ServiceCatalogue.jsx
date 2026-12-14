@@ -98,11 +98,15 @@ export default function ServiceCatalogue({
                     : 'bg-[#1D0233] border border-[#450F73] hover:border-[#5E189B]'
                 }`}
               >
-                {/* Top Badge */}
+                {/* Top Badge (hide any ₹ rates until logged in) */}
                 {service.badge && (
                   <div className="absolute -top-3.5 left-6">
                     <span className="px-3 py-1 rounded-full text-[10px] font-mono font-bold tracking-wider uppercase bg-[#B8F500] text-[#140124] shadow-md">
-                      {service.badge}
+                      {hasCreatorProfile
+                        ? service.badge
+                        : (service.serviceId === 'social-media-manager'
+                            ? '100% FREE • GROWTH MANAGER'
+                            : 'UNLOCK RATE AFTER SIGNUP')}
                     </span>
                   </div>
                 )}
@@ -178,7 +182,9 @@ export default function ServiceCatalogue({
                     {service.deliverables && service.deliverables.slice(0, 3).map((item, idx) => (
                       <div key={idx} className="flex items-start gap-2 text-xs text-[#D4C3EC]">
                         <Check className="w-3.5 h-3.5 text-[#B8F500] shrink-0 mt-0.5" />
-                        <span className="line-clamp-1">{item}</span>
+                        <span className="line-clamp-1">
+                          {hasCreatorProfile ? item : item.replace(/\s*\(₹[^)]+\)/g, '').replace(/₹\d[\d,]*/g, '').trim()}
+                        </span>
                       </div>
                     ))}
                   </div>

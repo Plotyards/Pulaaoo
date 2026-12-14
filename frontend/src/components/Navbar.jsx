@@ -1,7 +1,7 @@
 import React, { useState, useRef, useEffect } from 'react';
 import { 
   Sparkles, Menu, X, LayoutDashboard, Globe, 
-  User, ArrowRight, Layers, HelpCircle, Tag, LogOut, Mail, UserCheck 
+  User, ArrowRight, Layers, HelpCircle, Tag, LogOut, Mail, UserCheck, Briefcase 
 } from 'lucide-react';
 
 export default function Navbar({ 
@@ -87,6 +87,13 @@ export default function Navbar({
                 <a href="#faqs" className="hover:text-[#B8F500] transition-colors flex items-center gap-1.5">
                   <HelpCircle className="w-4 h-4 text-[#B8F500]" /> FAQs
                 </a>
+                <button
+                  onClick={() => setActiveView('working-with-pulaaoo')}
+                  className="text-xs font-mono px-3 py-1.5 rounded-full bg-[#260542] border border-[#5E189B] hover:border-[#B8F500] text-[#B8F500] font-bold flex items-center gap-1.5 transition-all"
+                >
+                  <Briefcase className="w-3.5 h-3.5" />
+                  <span>Working with Pulaaoo</span>
+                </button>
               </>
             ) : (
               <button 
@@ -135,7 +142,7 @@ export default function Navbar({
                 className="text-xs font-mono px-3.5 py-2 rounded-full bg-[#260542] hover:bg-[#340859] border border-[#5E189B] hover:border-[#B8F500] text-white flex items-center gap-1.5 transition-all"
               >
                 <Mail className="w-3.5 h-3.5 text-[#B8F500]" />
-                <span>Gmail Login</span>
+                <span>Login</span>
               </button>
             ) : (
               <button
@@ -211,6 +218,13 @@ export default function Navbar({
             >
               FAQs
             </a>
+            <button
+              onClick={() => { setMobileMenuOpen(false); setActiveView('working-with-pulaaoo'); }}
+              className="w-full text-left py-2 text-sm text-[#B8F500] font-bold flex items-center gap-2"
+            >
+              <Briefcase className="w-4 h-4" />
+              <span>Working with Pulaaoo (Editors)</span>
+            </button>
 
             <div className="pt-3 border-t border-[#450F73] flex flex-col gap-2">
               {accountRole === 'creator' && creator && (
@@ -245,7 +259,7 @@ export default function Navbar({
                   }}
                   className="w-full py-2.5 px-4 rounded-xl bg-[#260542] text-xs font-mono text-[#B8F500] font-bold text-center"
                 >
-                  Gmail Login / Register (6-Digit OTP)
+                  Login / Register
                 </button>
               ) : (
                 <button

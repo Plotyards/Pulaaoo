@@ -247,11 +247,120 @@ input[type="range"]::-webkit-slider-thumb:hover {
   100% { transform: translateX(-50%); }
 }
 
-/* Creator Opening Animations (Relatable Studio & Growth Motion) */
+/* ==========================================================================
+   FUTURISTIC HERO OPENING: SILKY CINEMATIC TRACKING, HORIZON & SVG GRAPHICS
+   ========================================================================== */
+
+@keyframes cinematicTrackIn {
+  0% {
+    opacity: 0;
+    transform: translateY(16px) scale(1.07);
+    letter-spacing: 0.09em;
+    filter: blur(6px);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+    letter-spacing: -0.025em;
+    filter: blur(0px);
+  }
+}
+
+@keyframes horizonRise {
+  0% {
+    opacity: 0;
+    transform: translate(-50%, 40px) scale(0.86);
+  }
+  100% {
+    opacity: 0.85;
+    transform: translate(-50%, 0px) scale(1);
+  }
+}
+
+@keyframes cardFloatIn {
+  0% {
+    opacity: 0;
+    transform: translateY(28px) scale(0.97);
+    filter: blur(4px);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+    filter: blur(0px);
+  }
+}
+
+@keyframes svgDashFlow {
+  0% {
+    stroke-dashoffset: 0;
+  }
+  100% {
+    stroke-dashoffset: -120;
+  }
+}
+
+@keyframes svgOrbitSlow {
+  0% {
+    transform: translate(-50%, -50%) rotate(0deg);
+  }
+  100% {
+    transform: translate(-50%, -50%) rotate(360deg);
+  }
+}
+
+@keyframes svgOrbitReverse {
+  0% {
+    transform: translate(-50%, -50%) rotate(360deg);
+  }
+  100% {
+    transform: translate(-50%, -50%) rotate(0deg);
+  }
+}
+
+@keyframes eqBarBounce {
+  0%, 100% {
+    transform: scaleY(0.35);
+  }
+  50% {
+    transform: scaleY(1);
+  }
+}
+
+@keyframes plasmaTextSweep {
+  0% {
+    background-position: -150% 0;
+  }
+  100% {
+    background-position: 150% 0;
+  }
+}
+
+@keyframes hudSlideInLeft {
+  0% {
+    opacity: 0;
+    transform: translateX(-36px) scale(0.92);
+  }
+  100% {
+    opacity: 1;
+    transform: translateX(0) scale(1);
+  }
+}
+
+@keyframes hudSlideInRight {
+  0% {
+    opacity: 0;
+    transform: translateX(36px) scale(0.92);
+  }
+  100% {
+    opacity: 1;
+    transform: translateX(0) scale(1);
+  }
+}
+
 @keyframes heroFadeUp {
   0% {
     opacity: 0;
-    transform: translateY(24px) scale(0.98);
+    transform: translateY(18px) scale(0.985);
   }
   100% {
     opacity: 1;
@@ -264,7 +373,7 @@ input[type="range"]::-webkit-slider-thumb:hover {
     transform: translateY(0px) rotate(0deg);
   }
   50% {
-    transform: translateY(-10px) rotate(1.5deg);
+    transform: translateY(-9px) rotate(1deg);
   }
 }
 
@@ -273,7 +382,7 @@ input[type="range"]::-webkit-slider-thumb:hover {
     transform: translateY(0px) rotate(0deg);
   }
   50% {
-    transform: translateY(9px) rotate(-1.5deg);
+    transform: translateY(8px) rotate(-1deg);
   }
 }
 
@@ -308,29 +417,68 @@ input[type="range"]::-webkit-slider-thumb:hover {
   }
 }
 
+.animate-cinematic-track {
+  animation: cinematicTrackIn 1.25s cubic-bezier(0.22, 1, 0.36, 1) 0.08s both;
+}
+.animate-horizon-rise {
+  animation: horizonRise 1.5s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+.animate-card-float-1 {
+  animation: cardFloatIn 0.95s cubic-bezier(0.22, 1, 0.36, 1) 0.45s both;
+}
+.animate-card-float-2 {
+  animation: cardFloatIn 0.95s cubic-bezier(0.22, 1, 0.36, 1) 0.6s both;
+}
+.animate-svg-dash {
+  animation: svgDashFlow 6s linear infinite;
+}
+.animate-svg-orbit {
+  animation: svgOrbitSlow 36s linear infinite;
+}
+.animate-svg-orbit-reverse {
+  animation: svgOrbitReverse 26s linear infinite;
+}
+.animate-eq-1 { animation: eqBarBounce 0.9s ease-in-out 0s infinite; transform-origin: bottom; }
+.animate-eq-2 { animation: eqBarBounce 0.9s ease-in-out 0.18s infinite; transform-origin: bottom; }
+.animate-eq-3 { animation: eqBarBounce 0.9s ease-in-out 0.36s infinite; transform-origin: bottom; }
+.animate-eq-4 { animation: eqBarBounce 0.9s ease-in-out 0.54s infinite; transform-origin: bottom; }
+.animate-hud-left {
+  animation: hudSlideInLeft 0.95s cubic-bezier(0.22, 1, 0.36, 1) 0.25s both, floatSlow 5.5s ease-in-out 1.2s infinite;
+}
+.animate-hud-right {
+  animation: hudSlideInRight 0.95s cubic-bezier(0.22, 1, 0.36, 1) 0.35s both, floatReverse 6s ease-in-out 1.3s infinite;
+}
+.animate-plasma-sweep {
+  background: linear-gradient(105deg, #FFFFFF 0%, #B8F500 35%, #ffffff 50%, #B8F500 65%, #8ec200 100%);
+  background-size: 220% 100%;
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  animation: plasmaTextSweep 4.5s ease-in-out 0.5s infinite;
+}
+
 .animate-hero-1 {
-  animation: heroFadeUp 0.65s cubic-bezier(0.16, 1, 0.3, 1) both;
+  animation: heroFadeUp 0.85s cubic-bezier(0.22, 1, 0.36, 1) both;
 }
 .animate-hero-2 {
-  animation: heroFadeUp 0.7s cubic-bezier(0.16, 1, 0.3, 1) 0.1s both;
+  animation: heroFadeUp 0.9s cubic-bezier(0.22, 1, 0.36, 1) 0.22s both;
 }
 .animate-hero-3 {
-  animation: heroFadeUp 0.7s cubic-bezier(0.16, 1, 0.3, 1) 0.2s both;
+  animation: heroFadeUp 0.9s cubic-bezier(0.22, 1, 0.36, 1) 0.36s both;
 }
 .animate-hero-4 {
-  animation: heroFadeUp 0.75s cubic-bezier(0.16, 1, 0.3, 1) 0.3s both;
+  animation: heroFadeUp 0.95s cubic-bezier(0.22, 1, 0.36, 1) 0.72s both;
 }
 .animate-float-slow {
-  animation: floatSlow 4.8s ease-in-out infinite;
+  animation: floatSlow 5.5s ease-in-out infinite;
 }
 .animate-float-reverse {
-  animation: floatReverse 5.4s ease-in-out infinite;
+  animation: floatReverse 6s ease-in-out infinite;
 }
 .animate-rec-pulse {
   animation: recPulse 1.5s ease-in-out infinite;
 }
 .animate-ticker-word {
-  animation: tickerSlideIn 0.4s cubic-bezier(0.16, 1, 0.3, 1) both;
+  animation: tickerSlideIn 0.45s cubic-bezier(0.22, 1, 0.36, 1) both;
 }
 .btn-shimmer {
   background-image: linear-gradient(110deg, #B8F500 0%, #B8F500 40%, #e5ff80 50%, #B8F500 60%, #B8F500 100%);
