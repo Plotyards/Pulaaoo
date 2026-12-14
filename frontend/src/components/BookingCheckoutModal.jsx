@@ -195,15 +195,17 @@ export default function BookingCheckoutModal({
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/80 backdrop-blur-md overflow-y-auto">
+    <div onClick={resetAndClose} className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 bg-black/80 backdrop-blur-md">
       <div 
         onClick={(e) => e.stopPropagation()}
-        className="w-full max-w-2xl bg-[#1D0233] border-2 border-[#5E189B] rounded-3xl p-6 sm:p-8 relative shadow-2xl my-8 text-white animate-fadeIn"
+        className="w-full max-w-2xl bg-[#1D0233] border-2 border-[#5E189B] rounded-2xl sm:rounded-3xl p-5 sm:p-8 relative shadow-2xl text-white animate-fadeIn max-h-[92dvh] overflow-y-auto custom-scrollbar"
       >
         {/* Close Button */}
         <button 
+          type="button"
           onClick={resetAndClose}
-          className="absolute top-6 right-6 w-9 h-9 rounded-full bg-[#140124] border border-[#450F73] text-[#D4C3EC] hover:text-[#B8F500] flex items-center justify-center transition-colors"
+          aria-label="Close modal"
+          className="absolute top-4 right-4 sm:top-6 sm:right-6 z-10 w-9 h-9 rounded-full bg-[#140124] border border-[#450F73] text-[#D4C3EC] hover:text-[#B8F500] flex items-center justify-center transition-colors"
         >
           <X className="w-5 h-5" />
         </button>
