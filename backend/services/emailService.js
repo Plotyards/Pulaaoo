@@ -84,9 +84,24 @@ export const sendEmail = async ({ to, subject, html, text }) => {
     recordEmailLog({ to: recipients, subject, text, status: 'sent', messageId: info.messageId });
     return { success: true, sentViaSmtp: true, messageId: info.messageId };
   } catch (err) {
-    console.error('❌ SMTP send error:', err.message);
-    recordEmailLog({ to: recipients, subject, text, status: 'failed', error: err.message });
-    return { success: false, sentViaSmtp: false, error: err.message };
+    // Reset cached transporter and retry once on transient SMTP socket drops
+    cachedTransporter = null;
+    try {
+      const freshTransporter = getTransporter();
+      const info = await freshTransporter.sendMail({
+        from,
+        to: recipients.join(', '),
+        subject,
+        text,
+        html
+      });
+      recordEmailLog({ to: recipients, subject, text, status: 'sent', messageId: info.messageId });
+      return { success: true, sentViaSmtp: true, messageId: info.messageId };
+    } catch (retryErr) {
+      console.error('❌ SMTP send error:', retryErr.message);
+      recordEmailLog({ to: recipients, subject, text, status: 'failed', error: retryErr.message });
+      return { success: false, sentViaSmtp: false, error: retryErr.message };
+    }
   }
 };
 
