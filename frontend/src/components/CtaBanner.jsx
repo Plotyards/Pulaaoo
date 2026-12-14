@@ -28,7 +28,7 @@ export default function CtaBanner({ onOpenModal }) {
               Book Discovery Call <ArrowRight className="w-5 h-5" />
             </button>
             <a 
-              href="https://wa.me/919876543210?text=Hi%20PULAA%E2%88%9E!%20I%20am%20an%20influencer%20interested%20in%20your%20editing%20and%20shoot%20services." 
+              href="https://wa.me/918287697756?text=Hi%20PULAA%E2%88%9E!%20I%20am%20an%20influencer%20interested%20in%20your%20editing%20and%20shoot%20services." 
               target="_blank" 
               rel="noreferrer"
               className="btn-secondary text-base py-4 px-8 font-semibold"

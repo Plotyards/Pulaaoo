@@ -49,7 +49,7 @@ export const calculateScope = (req, res) => {
     `Can we jump on a discovery call?`
   );
 
-  const whatsappUrl = `https://wa.me/919876543210?text=${waMessage}`;
+  const whatsappUrl = `https://wa.me/918287697756?text=${waMessage}`;
 
   return res.json({
     success: true,

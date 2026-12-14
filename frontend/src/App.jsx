@@ -337,7 +337,7 @@ export default function App() {
           {/* Floating WhatsApp Action Button */}
           <div className="fixed bottom-4 right-3 sm:bottom-6 sm:right-6 z-30 flex items-center gap-3">
             <a 
-              href="https://wa.me/919876543210?text=Hi%20PULAAOO!%20I%20am%20a%20creator%20and%20want%20to%20book%20a%20service." 
+              href="https://wa.me/918287697756?text=Hi%20PULAAOO!%20I%20am%20a%20creator%20and%20want%20to%20book%20a%20service." 
               target="_blank" 
               rel="noreferrer"
               className="flex items-center gap-2 bg-[#B8F500] hover:bg-[#c9ff1a] text-[#140124] p-3 sm:px-4 sm:py-3 rounded-full font-bold text-xs shadow-2xl transition-all transform hover:scale-105" 

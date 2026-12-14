@@ -45,7 +45,7 @@ export default function BookingModal({ isOpen, onClose, initialOptions = {}, sho
         const waMsg = encodeURIComponent(
           `Hi PULAA∞! I am ${name} (${handle}). I want to discuss: ${service}.\nNotes: ${message}`
         );
-        window.open(`https://wa.me/919876543210?text=${waMsg}`, '_blank');
+        window.open(`https://wa.me/918287697756?text=${waMsg}`, '_blank');
         onClose();
         setName('');
         setHandle('');

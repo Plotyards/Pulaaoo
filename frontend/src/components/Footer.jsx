@@ -61,7 +61,7 @@ export default function Footer({ onStartJourney }) {
               </div>
               <div className="text-white flex items-center gap-2">
                 <MessageCircle className="w-3.5 h-3.5 text-[#B8F500]" />
-                <span>WhatsApp: +91 98765 43210</span>
+                <span>WhatsApp: +91 82876 97756</span>
               </div>
             </div>
             <button

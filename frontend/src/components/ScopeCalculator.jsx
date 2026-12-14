@@ -57,7 +57,7 @@ export default function ScopeCalculator({ onOpenModal, showToast }) {
       `Estimated Retainer: ₹${inr.toLocaleString('en-IN')} / mo (~$${usd} USD).\n` +
       `Can we jump on a discovery call?`
     );
-    setWhatsappUrl(`https://wa.me/919876543210?text=${waMsg}`);
+    setWhatsappUrl(`https://wa.me/918287697756?text=${waMsg}`);
 
     // Try backend calculation endpoint
     calculateScopeAPI({ reels, longForm, shoots, smmTier }).then(res => {
