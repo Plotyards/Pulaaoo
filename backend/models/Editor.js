@@ -23,6 +23,14 @@ const editorSchema = new mongoose.Schema(
       type: String,
       default: 'Delhi NCR'
     },
+    role: {
+      type: String,
+      default: 'editor'
+    },
+    roleLabel: {
+      type: String,
+      default: 'Video Editor'
+    },
     skills: {
       type: [String],
       default: ['Reel Editing', 'Color Grading', 'Motion Graphics']

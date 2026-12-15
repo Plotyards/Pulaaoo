@@ -1,5 +1,6 @@
 import React from 'react';
 import { Mail, MessageCircle, Heart, Shield } from 'lucide-react';
+import BrandLogo from './BrandLogo';
 
 export default function Footer({ onStartJourney }) {
   return (
@@ -11,9 +12,7 @@ export default function Footer({ onStartJourney }) {
           {/* Brand Info */}
           <div className="md:col-span-5 space-y-4">
             <div className="flex items-center gap-2">
-              <span className="font-display font-black text-2xl text-white">
-                PULAA<span className="text-[#B8F500]">OO</span>
-              </span>
+              <BrandLogo size="lg" />
             </div>
             <p className="text-xs text-[#D4C3EC] max-w-sm leading-relaxed">
               India’s creator services marketplace. Helping creators move from zero to an established, growing creator presence. Free registration, pay-per-service booking.

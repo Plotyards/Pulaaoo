@@ -3,6 +3,7 @@ import {
   Sparkles, Menu, X, LayoutDashboard, Globe, 
   User, ArrowRight, Layers, HelpCircle, Tag, LogOut, Mail, UserCheck, Briefcase 
 } from 'lucide-react';
+import BrandLogo from './BrandLogo';
 
 export default function Navbar({ 
   onStartJourney, 
@@ -53,14 +54,12 @@ export default function Navbar({
               setActiveView('main'); 
               window.scrollTo({ top: 0, behavior: 'smooth' }); 
             }}
-            className="flex items-center gap-3 group"
+            className="flex items-center gap-3 group shrink-0"
           >
-            <div className="flex items-center">
-              <span className="font-display font-extrabold text-2xl tracking-tighter text-white group-hover:text-[#B8F500] transition-colors">
-                PULAA<span className="text-[#B8F500] inline-block transform group-hover:rotate-12 transition-transform text-3xl font-mono leading-none">OO</span>
-              </span>
+            <div className="flex items-center shrink-0">
+              <BrandLogo />
             </div>
-            <div className="hidden sm:flex flex-col border-l border-[#450F73] pl-3 py-0.5">
+            <div className="hidden sm:flex flex-col border-l border-[#450F73] pl-3 py-0.5 whitespace-nowrap">
               <span className="text-[10px] font-mono tracking-widest text-[#B8F500] uppercase font-bold">ZERO TO CREATOR</span>
               <span className="text-[9px] text-[#9E88BD] tracking-wider font-medium">CREATOR SERVICES MARKETPLACE</span>
             </div>

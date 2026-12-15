@@ -1,7 +1,8 @@
 import React, { useState, useEffect } from 'react';
 import {
   Scissors, CheckCircle2, ShieldCheck, ArrowRight, ArrowLeft,
-  Briefcase, ExternalLink, Clock, Sparkles, LogOut, Send, UserCheck
+  Briefcase, ExternalLink, Clock, Sparkles, LogOut, Send, UserCheck,
+  TrendingUp, Video
 } from 'lucide-react';
 import {
   registerEditorAPI,
@@ -12,8 +13,50 @@ import {
 } from '../services/api';
 import { openRazorpayCheckout } from '../utils/razorpay';
 
-const SOFTWARE_OPTIONS = ['Premiere Pro', 'After Effects', 'DaVinci Resolve', 'CapCut', 'Final Cut Pro'];
-const SKILL_OPTIONS = ['Reel Editing', 'Kinetic Captions', 'Sound Design', 'Color Grading', 'Motion Graphics'];
+const ROLE_CONFIG = {
+  editor: {
+    id: 'editor',
+    shortLabel: 'Editor',
+    title: 'Video Editor',
+    icon: Scissors,
+    toolsLabel: 'Editing Software',
+    toolsOptions: ['Premiere Pro', 'After Effects', 'DaVinci Resolve', 'CapCut', 'Final Cut Pro'],
+    defaultTools: ['Premiere Pro', 'After Effects'],
+    skillOptions: ['Reel Editing', 'Kinetic Captions', 'Sound Design', 'Color Grading', 'Motion Graphics'],
+    defaultSkills: ['Reel Editing', 'Kinetic Captions', 'Sound Design'],
+    portfolioLabel: 'Portfolio / Showreel Drive Link',
+    emailPlaceholder: 'editor@gmail.com',
+    bioPlaceholder: 'Tell creators about your editing style and turnaround speed...'
+  },
+  digital_marketer: {
+    id: 'digital_marketer',
+    shortLabel: 'Digital Marketer',
+    title: 'Digital Marketer',
+    icon: TrendingUp,
+    toolsLabel: 'Marketing Platforms & Tools',
+    toolsOptions: ['Meta Ads Manager', 'Google Ads', 'Instagram Growth', 'YouTube Studio', 'Canva / Analytics'],
+    defaultTools: ['Meta Ads Manager', 'Instagram Growth'],
+    skillOptions: ['Paid Ads & ROAS', 'Reel Growth Strategy', 'Creator SEO', 'Funnel & Lead Gen', 'Social Media Management'],
+    defaultSkills: ['Paid Ads & ROAS', 'Reel Growth Strategy', 'Social Media Management'],
+    portfolioLabel: 'Case Studies / Campaign Portfolio Link',
+    emailPlaceholder: 'marketer@gmail.com',
+    bioPlaceholder: 'Tell creators about your growth results, campaigns, and niche expertise...'
+  },
+  videographer: {
+    id: 'videographer',
+    shortLabel: 'Videographer',
+    title: 'Videographer',
+    icon: Video,
+    toolsLabel: 'Camera & Gear Setup',
+    toolsOptions: ['Sony Alpha / FX3', 'Canon R5 / R6', 'DJI Gimbal / Ronin', 'Drone / 4K', 'Studio Lighting & Mic'],
+    defaultTools: ['Sony Alpha / FX3', 'DJI Gimbal / Ronin'],
+    skillOptions: ['Reel & Short-Form Shoots', 'Brand Commercials', 'Event Coverage', 'Podcast Setup', 'Lighting & Framing'],
+    defaultSkills: ['Reel & Short-Form Shoots', 'Brand Commercials', 'Lighting & Framing'],
+    portfolioLabel: 'Shoot Showreel / Drive Link',
+    emailPlaceholder: 'videographer@gmail.com',
+    bioPlaceholder: 'Tell creators about your camera gear, shoot style, and city availability...'
+  }
+};
 
 export default function WorkingWithPulaaoo({ showToast, onBackToMain }) {
   const [editor, setEditor] = useState(() => {
@@ -30,6 +73,9 @@ export default function WorkingWithPulaaoo({ showToast, onBackToMain }) {
   const [loginEmail, setLoginEmail] = useState('');
   const [showExistingLogin, setShowExistingLogin] = useState(false);
 
+  const [selectedRole, setSelectedRole] = useState('editor');
+  const activeRole = ROLE_CONFIG[selectedRole];
+
   const [name, setName] = useState('');
   const [email, setEmail] = useState('');
   const [phone, setPhone] = useState('');
@@ -37,8 +83,16 @@ export default function WorkingWithPulaaoo({ showToast, onBackToMain }) {
   const [experience, setExperience] = useState('1-3 Years');
   const [portfolioUrl, setPortfolioUrl] = useState('');
   const [bio, setBio] = useState('');
-  const [selectedSoftware, setSelectedSoftware] = useState(['Premiere Pro', 'After Effects']);
-  const [selectedSkills, setSelectedSkills] = useState(['Reel Editing', 'Kinetic Captions', 'Sound Design']);
+  const [selectedSoftware, setSelectedSoftware] = useState(ROLE_CONFIG.editor.defaultTools);
+  const [selectedSkills, setSelectedSkills] = useState(ROLE_CONFIG.editor.defaultSkills);
+
+  const handleRoleChange = (roleId) => {
+    const cfg = ROLE_CONFIG[roleId];
+    if (!cfg) return;
+    setSelectedRole(roleId);
+    setSelectedSoftware(cfg.defaultTools);
+    setSelectedSkills(cfg.defaultSkills);
+  };
 
   const [paymentMethod, setPaymentMethod] = useState('UPI');
   const [upiApp, setUpiApp] = useState('gpay');
@@ -104,7 +158,7 @@ export default function WorkingWithPulaaoo({ showToast, onBackToMain }) {
     try {
       const paymentDetails = await openRazorpayCheckout({
         amount: 999,
-        description: 'Working with Pulaaoo — Editor Onboarding (₹999)',
+        description: `Working with Pulaaoo — ${activeRole.title} Onboarding (₹999)`,
         prefill: {
           name: name.trim(),
           email: email.trim(),
@@ -112,6 +166,7 @@ export default function WorkingWithPulaaoo({ showToast, onBackToMain }) {
         },
         notes: {
           type: 'editor_onboarding',
+          role: activeRole.id,
           email: email.trim().toLowerCase()
         }
       });
@@ -121,6 +176,8 @@ export default function WorkingWithPulaaoo({ showToast, onBackToMain }) {
         email: email.trim(),
         phone: phone.trim(),
         city,
+        role: activeRole.id,
+        roleLabel: activeRole.title,
         experience,
         portfolioUrl: portfolioUrl.trim(),
         bio: bio.trim(),
@@ -137,9 +194,9 @@ export default function WorkingWithPulaaoo({ showToast, onBackToMain }) {
         try {
           localStorage.setItem('pulaaoo_editor', JSON.stringify(res.data));
         } catch {}
-        showToast('₹999 One-Time Payout verified! Your Pulaaoo Editor Profile is now active.');
+        showToast(`₹999 One-Time Payout verified! Your Pulaaoo ${activeRole.title} Profile is now active.`);
       } else {
-        showToast(res?.message || 'Could not complete editor registration');
+        showToast(res?.message || 'Could not complete partner registration');
       }
     } catch (err) {
       showToast(err?.message === 'Payment cancelled' ? 'Payment cancelled' : (err?.message || 'Registration failed'));
@@ -195,15 +252,17 @@ export default function WorkingWithPulaaoo({ showToast, onBackToMain }) {
           <div>
             <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[#B8F500]/15 border border-[#B8F500]/50 text-[11px] font-mono font-bold text-[#B8F500] mb-2">
               <Briefcase className="w-3.5 h-3.5" />
-              <span>WORKING WITH PULAAOO • EDITOR NETWORK</span>
+              <span>WORKING WITH PULAAOO • TALENT NETWORK</span>
             </div>
             <h1 className="font-display font-extrabold text-3xl sm:text-4xl text-white">
-              {editor?.onboardingFeePaid ? 'Editor Work Portal' : 'Join Pulaaoo as a Video Editor'}
+              {editor?.onboardingFeePaid
+                ? `${editor.roleLabel || 'Partner'} Work Portal`
+                : `Join Pulaaoo as a ${activeRole.title}`}
             </h1>
             <p className="text-sm text-[#D4C3EC] mt-1">
               {editor?.onboardingFeePaid
-                ? 'Accept incoming creator reel orders, edit, and deliver directly on Pulaaoo.'
-                : 'Create your editor profile, complete your onboarding, and start working on Pulaaoo creator projects.'}
+                ? 'Accept incoming creator orders, collaborate, and deliver directly on Pulaaoo.'
+                : 'Create your partner profile, complete your onboarding, and start working on Pulaaoo creator projects.'}
             </p>
           </div>
 
@@ -297,7 +356,7 @@ export default function WorkingWithPulaaoo({ showToast, onBackToMain }) {
               {/* Step Indicator */}
               <div className="flex items-center gap-3 mb-6">
                 <div className={`px-3 py-1 rounded-full text-xs font-mono font-bold ${step === 1 ? 'bg-[#B8F500] text-[#140124]' : 'bg-[#260542] text-[#D4C3EC]'}`}>
-                  1. Editor Profile
+                  1. {activeRole.shortLabel} Profile
                 </div>
                 <div className="h-px flex-1 bg-[#450F73]" />
                 <div className={`px-3 py-1 rounded-full text-xs font-mono font-bold ${step === 2 ? 'bg-[#B8F500] text-[#140124]' : 'bg-[#260542] text-[#D4C3EC]'}`}>
@@ -307,6 +366,32 @@ export default function WorkingWithPulaaoo({ showToast, onBackToMain }) {
 
               {step === 1 ? (
                 <form onSubmit={handleProfileNext} className="space-y-4">
+                  {/* Role Selector */}
+                  <div>
+                    <label className="text-[11px] font-mono text-[#D4C3EC] block mb-2">Select Your Role *</label>
+                    <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+                      {Object.values(ROLE_CONFIG).map((roleItem) => {
+                        const RoleIcon = roleItem.icon;
+                        const isSelected = selectedRole === roleItem.id;
+                        return (
+                          <button
+                            key={roleItem.id}
+                            type="button"
+                            onClick={() => handleRoleChange(roleItem.id)}
+                            className={`flex items-center justify-center gap-2 px-3 py-2.5 rounded-xl border text-xs font-mono font-bold transition-all ${
+                              isSelected
+                                ? 'bg-[#B8F500] text-[#140124] border-[#B8F500] shadow-md'
+                                : 'bg-[#140124] text-[#D4C3EC] border-[#450F73] hover:border-[#B8F500]/60'
+                            }`}
+                          >
+                            <RoleIcon className="w-4 h-4 shrink-0" />
+                            <span>{roleItem.shortLabel}</span>
+                          </button>
+                        );
+                      })}
+                    </div>
+                  </div>
+
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                     <div>
                       <label className="text-[11px] font-mono text-[#D4C3EC] block mb-1">Full Name *</label>
@@ -326,7 +411,7 @@ export default function WorkingWithPulaaoo({ showToast, onBackToMain }) {
                         required
                         value={email}
                         onChange={(e) => setEmail(e.target.value)}
-                        placeholder="editor@gmail.com"
+                        placeholder={activeRole.emailPlaceholder}
                         className="w-full bg-[#140124] border border-[#450F73] focus:border-[#B8F500] rounded-xl px-3.5 py-2.5 text-sm text-white outline-none"
                       />
                     </div>
@@ -368,7 +453,7 @@ export default function WorkingWithPulaaoo({ showToast, onBackToMain }) {
                   </div>
 
                   <div>
-                    <label className="text-[11px] font-mono text-[#D4C3EC] block mb-1">Portfolio / Showreel Drive Link</label>
+                    <label className="text-[11px] font-mono text-[#D4C3EC] block mb-1">{activeRole.portfolioLabel}</label>
                     <input
                       type="url"
                       value={portfolioUrl}
@@ -379,9 +464,9 @@ export default function WorkingWithPulaaoo({ showToast, onBackToMain }) {
                   </div>
 
                   <div>
-                    <label className="text-[11px] font-mono text-[#D4C3EC] block mb-1.5">Editing Software</label>
+                    <label className="text-[11px] font-mono text-[#D4C3EC] block mb-1.5">{activeRole.toolsLabel}</label>
                     <div className="flex flex-wrap gap-2">
-                      {SOFTWARE_OPTIONS.map((sw) => {
+                      {activeRole.toolsOptions.map((sw) => {
                         const active = selectedSoftware.includes(sw);
                         return (
                           <button
@@ -402,7 +487,7 @@ export default function WorkingWithPulaaoo({ showToast, onBackToMain }) {
                   <div>
                     <label className="text-[11px] font-mono text-[#D4C3EC] block mb-1.5">Specialties</label>
                     <div className="flex flex-wrap gap-2">
-                      {SKILL_OPTIONS.map((sk) => {
+                      {activeRole.skillOptions.map((sk) => {
                         const active = selectedSkills.includes(sk);
                         return (
                           <button
@@ -426,7 +511,7 @@ export default function WorkingWithPulaaoo({ showToast, onBackToMain }) {
                       rows={2}
                       value={bio}
                       onChange={(e) => setBio(e.target.value)}
-                      placeholder="Tell creators about your editing style and turnaround speed..."
+                      placeholder={activeRole.bioPlaceholder}
                       className="w-full bg-[#140124] border border-[#450F73] focus:border-[#B8F500] rounded-xl px-3.5 py-2 text-sm text-white outline-none resize-none"
                     />
                   </div>
@@ -440,16 +525,16 @@ export default function WorkingWithPulaaoo({ showToast, onBackToMain }) {
                 <div className="space-y-5">
                   <div className="p-4 rounded-2xl bg-[#140124] border border-[#450F73] space-y-2">
                     <div className="flex items-center justify-between text-sm">
-                      <span className="text-[#D4C3EC]">Working with Pulaaoo — Editor Onboarding</span>
+                      <span className="text-[#D4C3EC]">Working with Pulaaoo — {activeRole.title} Onboarding</span>
                       <span className="font-mono font-bold text-white">₹999</span>
                     </div>
                     <div className="text-xs text-[#9E88BD]">
-                      Editor: <strong className="text-white">{name}</strong> ({email})
+                      {activeRole.shortLabel}: <strong className="text-white">{name}</strong> ({email})
                     </div>
                     <div className="border-t border-[#450F73] pt-3 flex items-baseline justify-between">
                       <div>
                         <span className="text-xs font-mono uppercase text-[#9E88BD] block">One-Time Payout</span>
-                        <span className="text-[10px] text-[#D4C3EC]">Lifetime access to Pulaaoo editor work pool</span>
+                        <span className="text-[10px] text-[#D4C3EC]">Lifetime access to Pulaaoo creator work pool</span>
                       </div>
                       <span className="text-3xl font-mono font-extrabold text-[#B8F500]">₹999</span>
                     </div>

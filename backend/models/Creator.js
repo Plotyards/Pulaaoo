@@ -24,7 +24,7 @@ const creatorSchema = new mongoose.Schema(
     },
     category: {
       type: String,
-      enum: ['YouTuber', 'Instagrammer', 'Educator', 'Fitness & Health', 'Tech & Gaming', 'Fashion & Lifestyle', 'Local Business', 'Podcaster', 'Other'],
+      enum: ['YouTuber', 'Instagrammer', 'Educator', 'Fitness & Health', 'Tech & Gaming', 'Fashion & Lifestyle', 'Local Business', 'Podcaster', 'Realtor', 'Other'],
       default: 'YouTuber'
     },
     handle: {

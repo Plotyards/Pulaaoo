@@ -243,6 +243,7 @@ export default function AuthModal({ isOpen, onClose, onAuthSuccess, onSwitchTest
                       <option value="Tech & Gaming">Tech & Gaming</option>
                       <option value="Fashion & Lifestyle">Fashion & Lifestyle</option>
                       <option value="Podcaster">Podcaster</option>
+                      <option value="Realtor">Realtor</option>
                     </select>
                   </div>
                 </div>

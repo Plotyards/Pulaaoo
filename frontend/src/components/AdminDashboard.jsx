@@ -25,7 +25,7 @@ import {
 
 const ROLE_PERMISSIONS = {
   'Super Admin': {
-    tabs: ['orders', 'services', 'creators', 'financials', 'staff', 'audit'],
+    tabs: ['orders', 'chats', 'services', 'creators', 'financials', 'staff', 'audit'],
     canChangeStatus: true,
     canAssign: true,
     canMessage: true,
@@ -34,10 +34,10 @@ const ROLE_PERMISSIONS = {
     canViewRevenue: true,
     canManageStaff: true,
     canViewAudit: true,
-    summary: 'Full access: Orders, Services & Pricing, Creators CRM, Financials, Staff Accounts & Audit Logs.'
+    summary: 'Full access: Orders, Creator Chats, Services & Pricing, Creators CRM, Financials, Staff Accounts & Audit Logs.'
   },
   'Operations Manager': {
-    tabs: ['orders', 'creators'],
+    tabs: ['orders', 'chats', 'creators'],
     canChangeStatus: true,
     canAssign: true,
     canMessage: true,
@@ -46,10 +46,10 @@ const ROLE_PERMISSIONS = {
     canViewRevenue: false,
     canManageStaff: false,
     canViewAudit: false,
-    summary: 'Unlocked: Order lifecycle, Specialist assignment, Creator messages & CRM. Locked: Pricing, Financials, Deliverables & Admin.'
+    summary: 'Unlocked: Order lifecycle, Creator Chats, Specialist assignment, Creator messages & CRM. Locked: Pricing, Financials, Deliverables & Admin.'
   },
   'Service Provider': {
-    tabs: ['orders'],
+    tabs: ['orders', 'chats'],
     canChangeStatus: true,
     canAssign: false,
     canMessage: true,
@@ -58,7 +58,7 @@ const ROLE_PERMISSIONS = {
     canViewRevenue: false,
     canManageStaff: false,
     canViewAudit: false,
-    summary: 'Unlocked: Order status updates, Creator clarifications & Deliverable uploads. Locked: Team assignment, CRM, Pricing & Financials.'
+    summary: 'Unlocked: Order status updates, Creator Chats & Deliverable uploads. Locked: Team assignment, CRM, Pricing & Financials.'
   }
 };
 
@@ -115,6 +115,13 @@ export default function AdminDashboard({ onBackToPublic, showToast, dbStatus, ad
   const [deliverModal, setDeliverModal] = useState({ isOpen: false, orderId: null, deliverableUrl: '', deliveryNotes: '' });
   const [messageModal, setMessageModal] = useState({ isOpen: false, orderId: null, text: '' });
   const [assignModal, setAssignModal] = useState({ isOpen: false, orderId: null, name: 'Rohit K. (Senior Video Editor)', role: 'Senior Video Editor' });
+
+  // Creator Chats Inbox State (Grouped by Creator Name)
+  const [selectedChatCreatorKey, setSelectedChatCreatorKey] = useState(null);
+  const [selectedChatOrderId, setSelectedChatOrderId] = useState(null);
+  const [chatSearch, setChatSearch] = useState('');
+  const [chatReplyText, setChatReplyText] = useState('');
+  const [sendingChatReply, setSendingChatReply] = useState(false);
 
   useEffect(() => {
     if (!permissions.tabs.includes(adminTab)) {
@@ -208,6 +215,91 @@ export default function AdminDashboard({ onBackToPublic, showToast, dbStatus, ad
       }
     } catch (err) {
       showToast('Error sending message');
+    }
+  };
+
+  // Group all orders & messages by Creator Name / Email for the Creator Chats inbox
+  const creatorThreads = React.useMemo(() => {
+    const map = new Map();
+    orders.forEach((order) => {
+      const key = (order.creatorEmail || order.creatorName || order.orderId).toLowerCase();
+      if (!map.has(key)) {
+        map.set(key, {
+          key,
+          creatorName: order.creatorName || 'Creator',
+          creatorEmail: order.creatorEmail || '',
+          creatorHandle: order.creatorHandle || '',
+          orders: [],
+          totalMessages: 0,
+          latestMessage: null,
+          latestTime: new Date(order.updatedAt || order.createdAt || 0).getTime()
+        });
+      }
+      const entry = map.get(key);
+      entry.orders.push(order);
+      const msgs = order.messages || [];
+      entry.totalMessages += msgs.length;
+      if (msgs.length > 0) {
+        const lastMsg = msgs[msgs.length - 1];
+        const msgTime = new Date(lastMsg.timestamp || order.updatedAt || 0).getTime();
+        if (!entry.latestMessage || msgTime >= entry.latestTime) {
+          entry.latestMessage = lastMsg;
+          entry.latestTime = msgTime;
+        }
+      }
+    });
+
+    return Array.from(map.values())
+      .filter((t) => {
+        if (!chatSearch.trim()) return true;
+        const q = chatSearch.toLowerCase();
+        return (
+          t.creatorName.toLowerCase().includes(q) ||
+          t.creatorEmail.toLowerCase().includes(q) ||
+          t.creatorHandle.toLowerCase().includes(q)
+        );
+      })
+      .sort((a, b) => {
+        if (b.totalMessages !== a.totalMessages && (a.totalMessages === 0 || b.totalMessages === 0)) {
+          return b.totalMessages - a.totalMessages;
+        }
+        return b.latestTime - a.latestTime;
+      });
+  }, [orders, chatSearch]);
+
+  const activeThread =
+    creatorThreads.find((t) => t.key === selectedChatCreatorKey) || creatorThreads[0] || null;
+
+  const activeChatOrder = activeThread
+    ? activeThread.orders.find((o) => o.orderId === selectedChatOrderId) ||
+      activeThread.orders.find((o) => o.serviceId === 'free-social-media-manager') ||
+      activeThread.orders[0]
+    : null;
+
+  const handleSendCreatorChatReply = async (e) => {
+    e.preventDefault();
+    if (!chatReplyText.trim() || !activeChatOrder) return;
+    setSendingChatReply(true);
+    try {
+      const res = await addOrderMessageAPI(
+        activeChatOrder.orderId,
+        {
+          text: chatReplyText.trim(),
+          sender: 'admin',
+          senderName: `${actor.name} (${adminRole})`
+        },
+        actor
+      );
+      if (res && res.success) {
+        setChatReplyText('');
+        await loadAllAdminData();
+      } else {
+        showToast(res?.message || 'Could not send message');
+      }
+    } catch {
+      showToast('Error sending message');
+    } finally {
+      setSendingChatReply(false);
     }
   };
 
@@ -372,6 +464,19 @@ export default function AdminDashboard({ onBackToPublic, showToast, dbStatus, ad
             )}
 
             <button
+              onClick={() => setAdminTab('chats')}
+              className={`px-3.5 py-2 rounded-xl text-xs font-mono font-bold flex items-center gap-1.5 border transition-all ${
+                adminTab === 'chats'
+                  ? 'bg-[#B8F500] text-[#140124] border-[#B8F500] shadow-lg'
+                  : 'bg-[#260542] text-[#B8F500] border-[#5E189B] hover:border-[#B8F500]'
+              }`}
+              title="Open Creator Chats"
+            >
+              <MessageSquare className="w-3.5 h-3.5" />
+              <span>Creator Chats ({creatorThreads.length})</span>
+            </button>
+
+            <button
               onClick={loadAllAdminData}
               className="p-2.5 rounded-xl bg-[#1D0233] border border-[#450F73] text-[#D4C3EC] hover:text-[#B8F500]"
               title="Refresh Data"
@@ -423,6 +528,7 @@ export default function AdminDashboard({ onBackToPublic, showToast, dbStatus, ad
         <div className="flex items-center gap-2 border-b border-[#450F73] pb-3 overflow-x-auto no-scrollbar">
           {[
             { id: 'orders', label: `Orders & Fulfillment (${orders.length})` },
+            { id: 'chats', label: `Creator Chats (${creatorThreads.length})` },
             { id: 'services', label: `Service & Price Manager (${services.length})` },
             { id: 'creators', label: `Creators CRM (${creators.length})` },
             { id: 'financials', label: 'Financials & Coupons' },
@@ -586,6 +692,208 @@ export default function AdminDashboard({ onBackToPublic, showToast, dbStatus, ad
                   ))}
                 </tbody>
               </table>
+              )}
+            </div>
+          </div>
+        )}
+
+        {/* TAB 2: CREATOR CHATS INBOX (GROUPED BY CREATOR NAME) */}
+        {adminTab === 'chats' && (
+          <div className="bg-[#1D0233] border border-[#450F73] rounded-3xl overflow-hidden grid grid-cols-1 lg:grid-cols-12 min-h-[540px]">
+            {/* Left Sidebar: Creators List */}
+            <div className="lg:col-span-4 border-b lg:border-b-0 lg:border-r border-[#450F73] bg-[#140124]/60 flex flex-col">
+              <div className="p-4 border-b border-[#450F73] space-y-2.5">
+                <div className="flex items-center justify-between">
+                  <h2 className="font-display font-bold text-sm text-white flex items-center gap-2">
+                    <MessageSquare className="w-4 h-4 text-[#B8F500]" />
+                    <span>Creator Chats</span>
+                  </h2>
+                  <span className="text-[10px] font-mono px-2 py-0.5 rounded-full bg-[#260542] text-[#B8F500] border border-[#5E189B]">
+                    {creatorThreads.length} Creators
+                  </span>
+                </div>
+                <input
+                  type="text"
+                  value={chatSearch}
+                  onChange={(e) => setChatSearch(e.target.value)}
+                  placeholder="Search creator name..."
+                  className="w-full bg-[#1D0233] border border-[#450F73] focus:border-[#B8F500] rounded-xl px-3 py-2 text-xs text-white placeholder-[#9E88BD] outline-none"
+                />
+              </div>
+
+              <div className="flex-1 overflow-y-auto divide-y divide-[#450F73]/40 max-h-[300px] lg:max-h-[480px]">
+                {creatorThreads.length === 0 ? (
+                  <div className="p-6 text-center text-xs text-[#9E88BD]">
+                    No creator chats yet.
+                  </div>
+                ) : (
+                  creatorThreads.map((thread) => {
+                    const isSelected = activeThread?.key === thread.key;
+                    const primaryOrder =
+                      thread.orders.find((o) => o.serviceId === 'free-social-media-manager') ||
+                      thread.orders[0];
+                    return (
+                      <button
+                        key={thread.key}
+                        type="button"
+                        onClick={() => {
+                          setSelectedChatCreatorKey(thread.key);
+                          setSelectedChatOrderId(primaryOrder?.orderId || null);
+                        }}
+                        className={`w-full text-left p-4 transition-colors flex items-start justify-between gap-2 ${
+                          isSelected
+                            ? 'bg-[#260542] border-l-4 border-[#B8F500]'
+                            : 'hover:bg-[#260542]/50'
+                        }`}
+                      >
+                        <div className="min-w-0 flex-1">
+                          <div className="flex items-center gap-2">
+                            <span className="font-display font-bold text-sm text-white truncate">
+                              {thread.creatorName}
+                            </span>
+                            {thread.creatorHandle && (
+                              <span className="text-[10px] font-mono text-[#9E88BD] truncate">
+                                {thread.creatorHandle}
+                              </span>
+                            )}
+                          </div>
+                          <div className="text-[10px] font-mono text-[#B8F500] mt-0.5 truncate">
+                            {primaryOrder?.serviceTitle || 'Creator Order'}
+                          </div>
+                          <p className="text-xs text-[#D4C3EC] mt-1 truncate">
+                            {thread.latestMessage?.text || 'No messages yet — click to start chat'}
+                          </p>
+                        </div>
+
+                        <div className="flex flex-col items-end gap-1 shrink-0">
+                          <span className="px-2 py-0.5 rounded-full text-[10px] font-mono font-bold bg-[#B8F500]/15 text-[#B8F500] border border-[#B8F500]/40">
+                            {thread.totalMessages}
+                          </span>
+                          <span className="text-[9px] font-mono text-[#9E88BD]">
+                            {thread.orders.length} {thread.orders.length === 1 ? 'order' : 'orders'}
+                          </span>
+                        </div>
+                      </button>
+                    );
+                  })
+                )}
+              </div>
+            </div>
+
+            {/* Right Pane: Active Creator Chat Thread */}
+            <div className="lg:col-span-8 flex flex-col">
+              {activeThread && activeChatOrder ? (
+                <>
+                  {/* Chat Header */}
+                  <div className="p-4 sm:p-5 border-b border-[#450F73] bg-[#260542]/40 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                    <div>
+                      <div className="flex items-center gap-2">
+                        <h3 className="font-display font-extrabold text-lg text-white">
+                          {activeThread.creatorName}
+                        </h3>
+                        {activeThread.creatorHandle && (
+                          <span className="text-xs font-mono text-[#B8F500]">
+                            {activeThread.creatorHandle}
+                          </span>
+                        )}
+                      </div>
+                      <p className="text-[11px] font-mono text-[#9E88BD]">
+                        {activeThread.creatorEmail} • Active Thread: #{activeChatOrder.orderId}
+                      </p>
+                    </div>
+
+                    {/* Order Switcher if creator has multiple orders */}
+                    {activeThread.orders.length > 1 && (
+                      <div className="flex flex-wrap items-center gap-1.5">
+                        {activeThread.orders.map((ord) => (
+                          <button
+                            key={ord.orderId}
+                            type="button"
+                            onClick={() => setSelectedChatOrderId(ord.orderId)}
+                            className={`px-2.5 py-1 rounded-lg text-[10px] font-mono font-bold border transition-all ${
+                              activeChatOrder.orderId === ord.orderId
+                                ? 'bg-[#B8F500] text-[#140124] border-[#B8F500]'
+                                : 'bg-[#140124] text-[#D4C3EC] border-[#450F73] hover:border-[#B8F500]'
+                            }`}
+                          >
+                            #{ord.orderId} ({ord.messages?.length || 0})
+                          </button>
+                        ))}
+                      </div>
+                    )}
+                  </div>
+
+                  {/* Messages Feed */}
+                  <div className="flex-1 p-4 sm:p-5 space-y-3 overflow-y-auto max-h-[360px] bg-[#140124]/40">
+                    {(activeChatOrder.messages || []).length === 0 ? (
+                      <div className="h-full flex flex-col items-center justify-center text-center py-12 text-xs text-[#9E88BD]">
+                        <MessageSquare className="w-8 h-8 text-[#5E189B] mb-2" />
+                        <p>No messages with {activeThread.creatorName} on #{activeChatOrder.orderId} yet.</p>
+                        <p className="text-[11px] mt-1">Send a message below to connect directly.</p>
+                      </div>
+                    ) : (
+                      (activeChatOrder.messages || []).map((msg, idx) => {
+                        const isCreator = msg.sender === 'creator';
+                        return (
+                          <div
+                            key={idx}
+                            className={`flex flex-col ${isCreator ? 'items-start' : 'items-end'}`}
+                          >
+                            <div
+                              className={`max-w-[82%] rounded-2xl px-4 py-2.5 text-xs leading-relaxed ${
+                                isCreator
+                                  ? 'bg-[#260542] border border-[#5E189B] text-white'
+                                  : 'bg-[#B8F500]/15 border border-[#B8F500]/50 text-white'
+                              }`}
+                            >
+                              <div className="text-[10px] font-mono font-bold mb-1 text-[#B8F500]">
+                                {msg.senderName || (isCreator ? activeThread.creatorName : adminRole)}
+                              </div>
+                              <p>{msg.text}</p>
+                            </div>
+                            {msg.timestamp && (
+                              <span className="text-[9px] font-mono text-[#9E88BD] mt-1 px-1">
+                                {new Date(msg.timestamp).toLocaleString('en-IN', {
+                                  day: 'numeric',
+                                  month: 'short',
+                                  hour: '2-digit',
+                                  minute: '2-digit'
+                                })}
+                              </span>
+                            )}
+                          </div>
+                        );
+                      })
+                    )}
+                  </div>
+
+                  {/* Reply Box */}
+                  <form
+                    onSubmit={handleSendCreatorChatReply}
+                    className="p-4 border-t border-[#450F73] bg-[#1D0233] flex items-center gap-2.5"
+                  >
+                    <input
+                      type="text"
+                      value={chatReplyText}
+                      onChange={(e) => setChatReplyText(e.target.value)}
+                      placeholder={`Reply to ${activeThread.creatorName}...`}
+                      className="flex-1 bg-[#140124] border border-[#5E189B] focus:border-[#B8F500] rounded-xl px-4 py-2.5 text-xs text-white placeholder-[#9E88BD] outline-none"
+                    />
+                    <button
+                      type="submit"
+                      disabled={sendingChatReply || !chatReplyText.trim()}
+                      className="btn-primary px-4 py-2.5 text-xs font-bold flex items-center gap-1.5 disabled:opacity-50"
+                    >
+                      <Send className="w-3.5 h-3.5" />
+                      <span>{sendingChatReply ? 'Sending...' : 'Send'}</span>
+                    </button>
+                  </form>
+                </>
+              ) : (
+                <div className="flex-1 flex flex-col items-center justify-center p-10 text-center text-xs text-[#9E88BD]">
+                  <MessageSquare className="w-10 h-10 text-[#5E189B] mb-2" />
+                  <p>Select a creator from the left to view and reply to their chat.</p>
+                </div>
               )}
             </div>
           </div>

@@ -76,32 +76,93 @@ export default function Hero({
     section.addEventListener('mousemove', handleMouseMove);
     section.addEventListener('mouseleave', handleMouseLeave);
 
-    const nodeCount = Math.min(68, Math.max(30, Math.floor(width / 22)));
-    const nodes = Array.from({ length: nodeCount }, () => ({
-      x: Math.random() * width,
-      y: Math.random() * height,
-      vx: (Math.random() - 0.5) * 0.45,
-      vy: (Math.random() - 0.5) * 0.45,
-      radius: 1.5 + Math.random() * 2,
-      isLime: Math.random() > 0.45
+    const milestones = [
+      { t: 0.14, label: '2.4K VIEWS' },
+      { t: 0.34, label: '+148% REACH' },
+      { t: 0.56, label: '48K PLAYS' },
+      { t: 0.76, label: '3.8x ENGAGEMENT' },
+      { t: 0.91, label: '250K+ VIRAL' }
+    ];
+
+    const barCount = 26;
+    const barSeeds = Array.from({ length: barCount }, (_, idx) => ({
+      base: 0.12 + (idx / barCount) * 0.52 + (idx % 3) * 0.04,
+      phase: idx * 0.45
     }));
 
-    const render = () => {
+    const getPrimaryY = (xNorm, time) => {
+      const growth = Math.pow(xNorm, 1.35) * 0.56;
+      const wave =
+        Math.sin(xNorm * 8.5 - time * 1.15) * 0.035 +
+        Math.cos(xNorm * 14 - time * 0.8) * 0.015;
+      return height * (0.84 - growth - wave);
+    };
+
+    const getSecondaryY = (xNorm, time) => {
+      const growth = Math.pow(xNorm, 1.2) * 0.42;
+      const wave =
+        Math.sin(xNorm * 6.5 - time * 0.9 + 1.4) * 0.03 +
+        Math.cos(xNorm * 11 - time * 0.65) * 0.012;
+      return height * (0.88 - growth - wave);
+    };
+
+    let startTime = performance.now();
+
+    const render = (now) => {
+      const time = (now - startTime) * 0.001;
       ctx.clearRect(0, 0, width, height);
 
-      // Silky lerp for mouse position & velocity
-      const prevX = mouse.x;
-      const prevY = mouse.y;
+      // Silky lerp for mouse position
       mouse.x += (mouse.targetX - mouse.x) * 0.1;
       mouse.y += (mouse.targetY - mouse.y) * 0.1;
-      mouse.vx = mouse.x - prevX;
-      mouse.vy = mouse.y - prevY;
 
-      // Soft mouse-following aura glow
+      // 1. Subtle Analytics Grid
+      ctx.save();
+      ctx.strokeStyle = 'rgba(158, 136, 189, 0.1)';
+      ctx.lineWidth = 1;
+      ctx.setLineDash([4, 6]);
+      const rows = 5;
+      for (let r = 1; r < rows; r++) {
+        const gy = (height / rows) * r;
+        ctx.beginPath();
+        ctx.moveTo(0, gy);
+        ctx.lineTo(width, gy);
+        ctx.stroke();
+      }
+      const cols = Math.max(6, Math.floor(width / 150));
+      for (let c = 1; c < cols; c++) {
+        const gx = (width / cols) * c;
+        ctx.beginPath();
+        ctx.moveTo(gx, 0);
+        ctx.lineTo(gx, height);
+        ctx.stroke();
+      }
+      ctx.restore();
+
+      // 2. Animated Rising Engagement Bars along the bottom
+      const barSlot = width / barCount;
+      const barWidth = Math.max(6, barSlot * 0.45);
+      for (let i = 0; i < barCount; i++) {
+        const seed = barSeeds[i];
+        const pulse = Math.sin(time * 1.6 + seed.phase) * 0.05;
+        const barH = Math.max(12, height * (seed.base + pulse) * 0.52);
+        const bx = i * barSlot + (barSlot - barWidth) / 2;
+        const by = height - barH;
+
+        const barGrad = ctx.createLinearGradient(0, by, 0, height);
+        barGrad.addColorStop(0, i % 3 === 0 ? 'rgba(184, 245, 0, 0.18)' : 'rgba(168, 85, 247, 0.18)');
+        barGrad.addColorStop(1, 'rgba(20, 1, 36, 0.02)');
+        ctx.fillStyle = barGrad;
+        ctx.beginPath();
+        ctx.roundRect(bx, by, barWidth, barH, [4, 4, 0, 0]);
+        ctx.fill();
+      }
+
+      // 3. Soft mouse-following aura glow
       if (mouse.active) {
         const aura = ctx.createRadialGradient(mouse.x, mouse.y, 0, mouse.x, mouse.y, 240);
-        aura.addColorStop(0, 'rgba(184, 245, 0, 0.16)');
-        aura.addColorStop(0.45, 'rgba(94, 24, 155, 0.14)');
+        aura.addColorStop(0, 'rgba(184, 245, 0, 0.14)');
+        aura.addColorStop(0.45, 'rgba(94, 24, 155, 0.12)');
         aura.addColorStop(1, 'rgba(20, 1, 36, 0)');
         ctx.fillStyle = aura;
         ctx.beginPath();
@@ -109,71 +170,94 @@ export default function Hero({
         ctx.fill();
       }
 
-      for (let i = 0; i < nodes.length; i++) {
-        const n = nodes[i];
+      const samples = 90;
 
-        // Gentle attraction & velocity follow when mouse is near
-        if (mouse.active) {
-          const dx = mouse.x - n.x;
-          const dy = mouse.y - n.y;
-          const dist = Math.hypot(dx, dy);
-          if (dist < 220 && dist > 1) {
-            const pull = (1 - dist / 220) * 0.035;
-            n.vx += dx * pull * 0.04 + mouse.vx * 0.025;
-            n.vy += dy * pull * 0.04 + mouse.vy * 0.025;
-          }
-        }
+      // 4. Secondary Growth Curve (Follower Growth - Soft Violet)
+      ctx.beginPath();
+      for (let i = 0; i <= samples; i++) {
+        const t = i / samples;
+        const x = t * width;
+        const y = getSecondaryY(t, time);
+        if (i === 0) ctx.moveTo(x, y);
+        else ctx.lineTo(x, y);
+      }
+      ctx.strokeStyle = 'rgba(192, 132, 252, 0.35)';
+      ctx.lineWidth = 2;
+      ctx.stroke();
 
-        // Smooth damping back to gentle drift
-        n.vx *= 0.96;
-        n.vy *= 0.96;
-        if (Math.abs(n.vx) < 0.15) n.vx += (Math.random() - 0.5) * 0.04;
-        if (Math.abs(n.vy) < 0.15) n.vy += (Math.random() - 0.5) * 0.04;
+      // 5. Primary Growth Curve Area Fill (Reach & Views - Neon Lime)
+      ctx.beginPath();
+      for (let i = 0; i <= samples; i++) {
+        const t = i / samples;
+        const x = t * width;
+        const y = getPrimaryY(t, time);
+        if (i === 0) ctx.moveTo(x, y);
+        else ctx.lineTo(x, y);
+      }
+      ctx.lineTo(width, height);
+      ctx.lineTo(0, height);
+      ctx.closePath();
+      const areaGrad = ctx.createLinearGradient(0, height * 0.2, 0, height);
+      areaGrad.addColorStop(0, 'rgba(184, 245, 0, 0.16)');
+      areaGrad.addColorStop(0.6, 'rgba(94, 24, 155, 0.08)');
+      areaGrad.addColorStop(1, 'rgba(20, 1, 36, 0)');
+      ctx.fillStyle = areaGrad;
+      ctx.fill();
 
-        n.x += n.vx;
-        n.y += n.vy;
+      // Primary Growth Curve Stroke
+      ctx.save();
+      ctx.beginPath();
+      for (let i = 0; i <= samples; i++) {
+        const t = i / samples;
+        const x = t * width;
+        const y = getPrimaryY(t, time);
+        if (i === 0) ctx.moveTo(x, y);
+        else ctx.lineTo(x, y);
+      }
+      ctx.shadowColor = 'rgba(184, 245, 0, 0.55)';
+      ctx.shadowBlur = 12;
+      ctx.strokeStyle = 'rgba(184, 245, 0, 0.58)';
+      ctx.lineWidth = 2.6;
+      ctx.stroke();
+      ctx.restore();
 
-        if (n.x < 0) n.x = width;
-        if (n.x > width) n.x = 0;
-        if (n.y < 0) n.y = height;
-        if (n.y > height) n.y = 0;
+      // 6. Traveling Pulse Dot along Primary Growth Curve
+      const runnerT = (time * 0.16) % 1;
+      const rx = runnerT * width;
+      const ry = getPrimaryY(runnerT, time);
+      ctx.beginPath();
+      ctx.arc(rx, ry, 10, 0, Math.PI * 2);
+      ctx.fillStyle = 'rgba(184, 245, 0, 0.22)';
+      ctx.fill();
+      ctx.beginPath();
+      ctx.arc(rx, ry, 4, 0, Math.PI * 2);
+      ctx.fillStyle = '#B8F500';
+      ctx.fill();
 
-        // Draw node
+      // 7. Pulsing Milestone Nodes & Labels
+      ctx.font = '600 10px "JetBrains Mono", monospace';
+      milestones.forEach((m, idx) => {
+        const mx = m.t * width;
+        const my = getPrimaryY(m.t, time);
+        const ringRadius = 6 + ((time * 1.4 + idx * 0.4) % 1) * 9;
+        const ringAlpha = (1 - ((time * 1.4 + idx * 0.4) % 1)) * 0.45;
+
         ctx.beginPath();
-        ctx.arc(n.x, n.y, n.radius, 0, Math.PI * 2);
-        ctx.fillStyle = n.isLime ? 'rgba(184, 245, 0, 0.78)' : 'rgba(192, 132, 252, 0.7)';
+        ctx.arc(mx, my, ringRadius, 0, Math.PI * 2);
+        ctx.strokeStyle = `rgba(184, 245, 0, ${ringAlpha})`;
+        ctx.lineWidth = 1.2;
+        ctx.stroke();
+
+        ctx.beginPath();
+        ctx.arc(mx, my, 3.5, 0, Math.PI * 2);
+        ctx.fillStyle = '#B8F500';
         ctx.fill();
 
-        // Connect node to mouse cursor when nearby
-        if (mouse.active) {
-          const md = Math.hypot(mouse.x - n.x, mouse.y - n.y);
-          if (md < 180) {
-            ctx.beginPath();
-            ctx.moveTo(n.x, n.y);
-            ctx.lineTo(mouse.x, mouse.y);
-            ctx.strokeStyle = `rgba(184, 245, 0, ${(1 - md / 180) * 0.42})`;
-            ctx.lineWidth = 1;
-            ctx.stroke();
-          }
+        if (width >= 640) {
+          ctx.fillStyle = 'rgba(212, 195, 236, 0.52)';
+          ctx.fillText(m.label, Math.min(mx + 8, width - 95), my - 10);
         }
-
-        // Connect nearby nodes
-        for (let j = i + 1; j < nodes.length; j++) {
-          const m = nodes[j];
-          const d = Math.hypot(n.x - m.x, n.y - m.y);
-          if (d < 130) {
-            ctx.beginPath();
-            ctx.moveTo(n.x, n.y);
-            ctx.lineTo(m.x, m.y);
-            const alpha = (1 - d / 130) * 0.2;
-            ctx.strokeStyle = n.isLime || m.isLime
-              ? `rgba(184, 245, 0, ${alpha})`
-              : `rgba(168, 85, 247, ${alpha})`;
-            ctx.lineWidth = 0.8;
-            ctx.stroke();
-          }
-        }
-      }
+      });
 
       animId = requestAnimationFrame(render);
     };
