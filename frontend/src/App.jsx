@@ -3,7 +3,7 @@ import Navbar from './components/Navbar';
 import Hero from './components/Hero';
 import MarqueeTicker from './components/MarqueeTicker';
 import HireFreeSmmSection from './components/HireFreeSmmSection';
-import ServiceCatalogue from './components/ServiceCatalogue';
+import CreatorGrowthBlueprint from './components/CreatorGrowthBlueprint';
 import HowItWorks from './components/HowItWorks';
 import PricingMatrix from './components/PricingMatrix';
 import ServiceDetailModal from './components/ServiceDetailModal';
@@ -283,12 +283,11 @@ export default function App() {
             onOpenAuth={() => setAuthModalOpen(true)}
           />
 
-          {/* 6 Essential Services Catalogue */}
-          <ServiceCatalogue 
-            services={services}
+          {/* Creator Growth Roadmap (Main focus: growth assistance + Free SMM) */}
+          <CreatorGrowthBlueprint
             hasCreatorProfile={hasCreatorProfile}
-            onSelectService={handleOpenBookModal}
-            onViewDetail={handleOpenDetailModal}
+            onScrollToFreeSmm={handleScrollToFreeSmm}
+            onOpenAICoach={() => setAiCoachOpen(true)}
             onOpenAuth={() => setAuthModalOpen(true)}
           />
 

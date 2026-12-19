@@ -1,7 +1,7 @@
 import React, { useState, useRef, useEffect } from 'react';
 import { 
-  Sparkles, Menu, X, LayoutDashboard, Globe, 
-  User, ArrowRight, Layers, HelpCircle, Tag, LogOut, Mail, UserCheck, Briefcase 
+  Menu, X, LayoutDashboard, Globe, 
+  User, ArrowRight, Tag, LogOut, Mail, Briefcase 
 } from 'lucide-react';
 import BrandLogo from './BrandLogo';
 
@@ -66,29 +66,17 @@ export default function Navbar({
           </a>
 
           {/* Desktop Navigation Links */}
-          <nav className="hidden lg:flex items-center gap-6 text-sm font-semibold text-[#D4C3EC]">
+          <nav className="hidden lg:flex items-center gap-4 text-sm font-semibold text-[#D4C3EC]">
             {activeView === 'main' ? (
               <>
-                <a href="#hire-free-smm" className="text-[#B8F500] hover:text-[#c9ff1a] transition-colors flex items-center gap-1.5 font-bold">
-                  <UserCheck className="w-4 h-4" /> Hire Free SMM
-                </a>
-                <a href="#services" className="hover:text-[#B8F500] transition-colors flex items-center gap-1.5">
-                  <Layers className="w-4 h-4 text-[#B8F500]" /> Services
-                </a>
-                <a href="#how-it-works" className="hover:text-[#B8F500] transition-colors flex items-center gap-1.5">
-                  <Sparkles className="w-4 h-4 text-[#B8F500]" /> How It Works
-                </a>
                 {hasCreatorProfile && (
-                  <a href="#pricing" className="hover:text-[#B8F500] transition-colors flex items-center gap-1.5">
+                  <a href="#pricing" className="hover:text-[#B8F500] transition-colors flex items-center gap-1.5 whitespace-nowrap">
                     <Tag className="w-4 h-4 text-[#B8F500]" /> Pricing
                   </a>
                 )}
-                <a href="#faqs" className="hover:text-[#B8F500] transition-colors flex items-center gap-1.5">
-                  <HelpCircle className="w-4 h-4 text-[#B8F500]" /> FAQs
-                </a>
                 <button
                   onClick={() => setActiveView('working-with-pulaaoo')}
-                  className="text-xs font-mono px-3 py-1.5 rounded-full bg-[#260542] border border-[#5E189B] hover:border-[#B8F500] text-[#B8F500] font-bold flex items-center gap-1.5 transition-all"
+                  className="text-xs font-mono px-3.5 py-1.5 rounded-full bg-[#260542] border border-[#5E189B] hover:border-[#B8F500] text-[#B8F500] font-bold flex items-center gap-1.5 transition-all whitespace-nowrap shrink-0"
                 >
                   <Briefcase className="w-3.5 h-3.5" />
                   <span>Working with Pulaaoo</span>
@@ -180,27 +168,6 @@ export default function Navbar({
         {/* Mobile Navigation Drawer */}
         {mobileMenuOpen && (
           <div className="lg:hidden bg-[#1D0233] border-b border-[#450F73] px-4 pt-3 pb-6 space-y-3">
-            <a 
-              href="#hire-free-smm" 
-              onClick={() => { setMobileMenuOpen(false); setActiveView('main'); }}
-              className="block py-2 text-sm text-[#B8F500] font-bold"
-            >
-              Hire Free Social Media Manager
-            </a>
-            <a 
-              href="#services" 
-              onClick={() => { setMobileMenuOpen(false); setActiveView('main'); }}
-              className="block py-2 text-sm text-[#D4C3EC] font-semibold"
-            >
-              Services Catalogue (6 Services)
-            </a>
-            <a 
-              href="#how-it-works" 
-              onClick={() => { setMobileMenuOpen(false); setActiveView('main'); }}
-              className="block py-2 text-sm text-[#D4C3EC] font-semibold"
-            >
-              How It Works (6 Steps)
-            </a>
             {hasCreatorProfile && (
               <a 
                 href="#pricing" 
@@ -210,13 +177,6 @@ export default function Navbar({
                 Pricing (₹500 Reel / ₹999 SMM)
               </a>
             )}
-            <a 
-              href="#faqs" 
-              onClick={() => { setMobileMenuOpen(false); setActiveView('main'); }}
-              className="block py-2 text-sm text-[#D4C3EC] font-semibold"
-            >
-              FAQs
-            </a>
             <button
               onClick={() => { setMobileMenuOpen(false); setActiveView('working-with-pulaaoo'); }}
               className="w-full text-left py-2 text-sm text-[#B8F500] font-bold flex items-center gap-2"

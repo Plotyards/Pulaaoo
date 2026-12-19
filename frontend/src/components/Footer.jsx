@@ -1,5 +1,5 @@
 import React from 'react';
-import { Mail, MessageCircle, Heart, Shield } from 'lucide-react';
+import { Mail } from 'lucide-react';
 import BrandLogo from './BrandLogo';
 
 export default function Footer({ onStartJourney }) {
@@ -27,21 +27,21 @@ export default function Footer({ onStartJourney }) {
             </div>
           </div>
 
-          {/* Links Col 1: Services */}
+          {/* Links Col 1: Growth */}
           <div className="md:col-span-2 space-y-2.5">
-            <div className="font-mono text-xs font-bold text-white uppercase tracking-wider">Services</div>
-            <div><a href="#services" className="hover:text-[#B8F500] transition-colors">Reel Editing</a></div>
-            <div><a href="#services" className="hover:text-[#B8F500] transition-colors">Social Media Manager</a></div>
-            <div><a href="#services" className="hover:text-[#B8F500] transition-colors">SEO & Discoverability</a></div>
-            <div><a href="#services" className="hover:text-[#B8F500] transition-colors">Marketing & Promotion</a></div>
-            <div><a href="#services" className="hover:text-[#B8F500] transition-colors">Content Scripting</a></div>
-            <div><a href="#services" className="hover:text-[#B8F500] transition-colors">Videographer Crew</a></div>
+            <div className="font-mono text-xs font-bold text-white uppercase tracking-wider">Growth</div>
+            <div><a href="#hire-free-smm" className="hover:text-[#B8F500] transition-colors">Free Social Media Manager</a></div>
+            <div><a href="#creator-growth" className="hover:text-[#B8F500] transition-colors">Reel Editing</a></div>
+            <div><a href="#creator-growth" className="hover:text-[#B8F500] transition-colors">Videography</a></div>
+            <div><a href="#creator-growth" className="hover:text-[#B8F500] transition-colors">Scripting & Hooks</a></div>
+            <div><a href="#creator-growth" className="hover:text-[#B8F500] transition-colors">Optimisation & SEO</a></div>
+            <div><a href="#creator-growth" className="hover:text-[#B8F500] transition-colors">Paid Collaborations</a></div>
           </div>
 
           {/* Links Col 2: Marketplace */}
           <div className="md:col-span-2 space-y-2.5">
-            <div className="font-mono text-xs font-bold text-white uppercase tracking-wider">Marketplace</div>
-            <div><a href="#how-it-works" className="hover:text-[#B8F500] transition-colors">The 6-Step Journey</a></div>
+            <div className="font-mono text-xs font-bold text-white uppercase tracking-wider">Platform</div>
+            <div><a href="#how-it-works" className="hover:text-[#B8F500] transition-colors">How Pulaaoo Works</a></div>
             <div><a href="#pricing" className="hover:text-[#B8F500] transition-colors">Pricing Structure</a></div>
             <div><a href="#faqs" className="hover:text-[#B8F500] transition-colors">Creator FAQs</a></div>
             <div><a href="#faqs" className="hover:text-[#B8F500] transition-colors">Refund & Revision Policy</a></div>
@@ -57,10 +57,6 @@ export default function Footer({ onStartJourney }) {
               <div className="text-white flex items-center gap-2">
                 <Mail className="w-3.5 h-3.5 text-[#B8F500]" />
                 <span>support@pulaaoo.in</span>
-              </div>
-              <div className="text-white flex items-center gap-2">
-                <MessageCircle className="w-3.5 h-3.5 text-[#B8F500]" />
-                <span>WhatsApp: +91 82876 97756</span>
               </div>
             </div>
             <button

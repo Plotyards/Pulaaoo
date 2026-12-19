@@ -285,17 +285,17 @@ export default function Hero({
       ref={sectionRef}
       onMouseMove={handleBannerMouseMove}
       onMouseLeave={() => setSpotlight((prev) => ({ ...prev, active: false }))}
-      className="relative pt-8 pb-16 sm:pt-14 md:pt-20 md:pb-24 overflow-hidden"
+      className="relative isolate pt-8 pb-16 sm:pt-14 md:pt-20 md:pb-24 overflow-hidden"
     >
       {/* Interactive Mouse-Moving Background Canvas */}
       <canvas
         ref={canvasRef}
-        className="absolute inset-0 w-full h-full pointer-events-none -z-10"
+        className="absolute inset-0 w-full h-full pointer-events-none z-0"
       />
 
       {/* Mouse-Following Soft Radial Spotlight */}
       <div
-        className="absolute inset-0 pointer-events-none -z-10 transition-opacity duration-300"
+        className="absolute inset-0 pointer-events-none z-0 transition-opacity duration-300"
         style={{
           opacity: spotlight.active ? 1 : 0,
           background: `radial-gradient(560px circle at ${spotlight.x}% ${spotlight.y}%, rgba(184, 245, 0, 0.12), rgba(94, 24, 155, 0.1) 45%, transparent 75%)`
@@ -303,17 +303,17 @@ export default function Hero({
       />
 
       {/* Decorative Glowing Orbs */}
-      <div className="absolute top-1/4 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[700px] h-[450px] bg-[#450F73]/30 blur-[130px] rounded-full pointer-events-none -z-10" />
-      <div className="absolute top-20 right-10 w-[300px] h-[300px] bg-[#B8F500]/10 blur-[100px] rounded-full pointer-events-none -z-10" />
+      <div className="absolute top-1/4 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[700px] h-[450px] bg-[#450F73]/30 blur-[130px] rounded-full pointer-events-none z-0" />
+      <div className="absolute top-20 right-10 w-[300px] h-[300px] bg-[#B8F500]/10 blur-[100px] rounded-full pointer-events-none z-0" />
 
       {/* Floating Creator Studio HUD Badges (Desktop) */}
-      <div className="hidden lg:flex items-center gap-2.5 px-3.5 py-2 rounded-2xl bg-[#260542]/90 border border-[#5E189B] shadow-xl absolute top-14 left-8 xl:left-16 animate-float-slow pointer-events-none">
+      <div className="hidden lg:flex items-center gap-2.5 px-3.5 py-2 rounded-2xl bg-[#260542]/90 border border-[#5E189B] shadow-xl absolute top-14 left-8 xl:left-16 animate-float-slow pointer-events-none z-10">
         <span className="w-2.5 h-2.5 rounded-full bg-red-500 animate-rec-pulse" />
         <span className="font-mono text-[11px] font-bold text-white tracking-wider">REC 00:00:14</span>
         <span className="text-[10px] font-mono text-[#B8F500] bg-[#140124] px-2 py-0.5 rounded-md">CREATOR MODE</span>
       </div>
 
-      <div className="hidden lg:flex items-center gap-2.5 px-3.5 py-2 rounded-2xl bg-[#260542]/90 border border-[#B8F500]/50 shadow-xl absolute top-20 right-8 xl:right-16 animate-float-reverse pointer-events-none">
+      <div className="hidden lg:flex items-center gap-2.5 px-3.5 py-2 rounded-2xl bg-[#260542]/90 border border-[#B8F500]/50 shadow-xl absolute top-20 right-8 xl:right-16 animate-float-reverse pointer-events-none z-10">
         <TrendingUp className="w-4 h-4 text-[#B8F500]" />
         <span className="font-mono text-[11px] font-bold text-white">+78% RETENTION</span>
         <span className="text-[10px] font-mono text-[#D4C3EC]">HOOK LOCKED</span>

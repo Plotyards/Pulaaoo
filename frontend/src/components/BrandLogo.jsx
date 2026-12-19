@@ -13,28 +13,19 @@ export default function BrandLogo({ className = '', size = 'md' }) {
       ? 'text-xl'
       : 'text-2xl sm:text-[26px]';
 
-  const infinitySize =
-    size === 'lg'
-      ? 'w-11 h-6'
-      : size === 'sm'
-      ? 'w-8 h-4'
-      : 'w-9 h-5 sm:w-10 sm:h-5';
-
   return (
     <span
-      className={`inline-flex items-center whitespace-nowrap flex-nowrap shrink-0 select-none leading-none ${className}`}
+      className={`inline-flex items-baseline whitespace-nowrap flex-nowrap shrink-0 select-none leading-none ${textSize} ${className}`}
       aria-label="PULAAOO"
     >
-      <span
-        className={`font-sans font-extrabold lowercase tracking-[-0.04em] text-white group-hover:text-[#B8F500] transition-colors inline-block -skew-x-[12deg] ${textSize}`}
-      >
+      <span className="font-sans font-extrabold lowercase tracking-[-0.04em] text-white group-hover:text-[#B8F500] transition-colors inline-block -skew-x-[12deg] leading-none">
         pulaa
       </span>
       <svg
-        viewBox="0 0 64 32"
+        viewBox="3 3 58 26"
         fill="none"
         xmlns="http://www.w3.org/2000/svg"
-        className={`${infinitySize} -ml-0.5 text-[#B8F500] shrink-0 -skew-x-[10deg] transition-transform duration-300 group-hover:scale-105`}
+        className="w-[1.24em] h-[0.56em] ml-[0.06em] text-[#B8F500] shrink-0 -skew-x-[12deg] transition-transform duration-300 group-hover:scale-105"
         aria-hidden="true"
       >
         <path
